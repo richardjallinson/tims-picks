@@ -90,7 +90,7 @@ def load(day):
 
 
 def prompt_for(day, groups):
-    return f"""You help people with the Tim Hortons NHL Hockey Challenge: pick one player from each group; a pick wins if that player scores a goal tonight ({day}). For each group, choose the player most likely to score. Check current news for injuries, scratches and line changes for these players before choosing, and skip anyone ruled out. Weigh goals per game most, then recent form, power-play role, ice time and the opponent's goals against.
+    return f"""You help people with the Tim Hortons NHL Hockey Challenge: pick one player from each group; a pick wins if that player scores a goal tonight ({day}). For each group, choose the player most likely to score. First narrow each group to its best one or two from the numbers. Then check current news for injuries, scratches and line changes for those finalists, and skip anyone ruled out. You have only five web searches in total, so run them one at a time and cover the top choice in all three groups before looking up anyone else. Weigh goals per game most, then recent form, power-play role, ice time and the opponent's goals against.
 
 Data (NHL stats, full season):
 {json.dumps(groups, ensure_ascii=False)}
@@ -100,7 +100,7 @@ Pick #1: Name (TEAM) - reason
 Pick #2: Name (TEAM) - reason
 Pick #3: Name (TEAM) - reason
 Each reason is two or three short sentences in everyday language: the main facts behind the choice (scoring, recent form, power play, opponent, any news you found), and why this player over the next best one in the group.
-Injury notes: one short line per relevant injury or scratch, or "None found"."""
+Injury notes: one short line per injury, scratch or pick you could not check, or "None found". Start your answer directly with "Pick #1:" and don't mention your searches or tools."""
 
 
 def ask(messages):
