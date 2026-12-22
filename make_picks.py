@@ -15,6 +15,10 @@ TORONTO = ZoneInfo("America/Toronto")
 NOON = 12
 
 
+class NotYet(Exception):
+    """Nothing is wrong, there is just nothing to pick from right now."""
+
+
 def get(url):
     err = None
     for attempt in range(4):
@@ -65,7 +69,7 @@ def player_line(item, opponent, back_to_back, against):
 def load(day):
     feed = get(GROUPS)
     if feed.get("date") != day:
-        sys.exit(f"Groups still show {feed.get('date')}, not {day}. Will try again later.")
+        raise NotYet(f"Groups still show {feed.get('date')}, not {day}. Will try again later.")
     before = (datetime.date.fromisoformat(day) - datetime.timedelta(days=1)).isoformat()
     now = datetime.datetime.now(datetime.timezone.utc)
     opponent = {}
@@ -85,7 +89,7 @@ def load(day):
             groups.append({"group": g.get("id", i + 1), "players": lines})
     groups.sort(key=lambda g: g["group"])
     if len(groups) != 3 or not all(g["players"] for g in groups):
-        sys.exit("Not every group has players left to pick. Will try again later.")
+        raise NotYet("Not every group has players left to pick. Will try again later.")
     return groups
 
 
@@ -129,19 +133,21 @@ def price(u):
 
 def claude(prompt):
     messages = [{"role": "user", "content": prompt}]
+    blocks = []     # everything Claude wrote and found, also from before a pause
     cost = 0.0
     for _ in range(4):
         r = ask(messages)
         cost += price(r.get("usage", {}))
+        blocks += r["content"]
         if r.get("stop_reason") != "pause_turn":
             break
         messages.append({"role": "assistant", "content": r["content"]})
     print(f"Estimated cost: ${cost:.2f}")
     if r.get("stop_reason") == "refusal":
         sys.exit("Claude declined the request.")
-    text = "".join(b["text"] for b in r["content"] if b["type"] == "text").strip()
+    text = "".join(b["text"] for b in blocks if b["type"] == "text").strip()
     sources, seen = [], set()
-    for b in r["content"]:
+    for b in blocks:
         if b["type"] == "web_search_tool_result" and isinstance(b["content"], list):
             for s in b["content"]:
                 u = s.get("url", "")
@@ -174,6 +180,9 @@ def main():
             pass
         if not os.environ.get("ANTHROPIC_API_KEY", "").strip():
             sys.exit("Add the ANTHROPIC_API_KEY secret first (Settings > Secrets and variables > Actions).")
+        if not games_on(day):
+            print("No NHL games today, so no picks.")
+            return
         noon = now.replace(hour=NOON, minute=0, second=0, microsecond=0)
         wait = (noon - now).total_seconds()
         if wait > 45 * 60:
@@ -182,7 +191,11 @@ def main():
         if wait > 0:
             print(f"Waiting {wait / 60:.0f} minutes for noon.", flush=True)
             time.sleep(wait)
-    groups = load(day)
+    try:
+        groups = load(day)
+    except NotYet as e:
+        print(e)
+        return
     prompt = prompt_for(day, groups)
     if dry:
         print(prompt[:1500], "...\n", [len(g["players"]) for g in groups])
