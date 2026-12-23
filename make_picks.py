@@ -10,11 +10,10 @@ from zoneinfo import ZoneInfo
 GROUPS = "https://geekahedron.com/tools/hockey/data/today.json"
 NHL = "https://api-web.nhle.com/v1/"
 OUT = "picks.json"
-MODEL = "claude-opus-5-6"
+MODEL = "claude-sonnet-5-6"
 TORONTO = ZoneInfo("America/Toronto")
 NOON = 12
-SEARCHES = 12       # web searches Claude may run for the day's picks
-RECHECK = 4         # extra searches when a pick is still unchecked after that
+SEARCHES = 5        # web searches Claude may run for the day's picks. Each one adds to the cost.
 
 
 class Failed(Exception):
@@ -129,25 +128,10 @@ def unchecked(text):
     return text.strip(), numbers
 
 
-def recheck_prompt(day, text, numbers, groups):
-    which = " and ".join(f"Pick #{n}" for n in numbers)
-    data = [g for g in groups if g["group"] in numbers]
-    return f"""Earlier today you made these picks for the Tim Hortons NHL Hockey Challenge (one player from each group; a pick wins if that player scores a goal tonight, {day}). You ran out of web searches before you could confirm that {which} is playing tonight:
-
-{text}
-
-Check current news (injuries, scratches, tonight's projected lineup) for {which} only. You have {RECHECK} web searches. Run them one at a time, never several at once. If that player is ruled out or doubtful, replace him with the next best player from his group in the data below, and say why in the reason.
-
-Data for {which} (NHL stats, full season):
-{json.dumps(data, ensure_ascii=False)}
-
-Then write the complete answer again in plain text, no markdown symbols, in the same format: all three picks with their reasons, then Injury notes. Keep the picks you were not asked to check, and their reasons, word for word. Update the injury notes with what you found.
-{LAST_LINE}
-Start your answer directly with "Pick #1:" and don't mention your searches or tools."""
-
-
 def ask(messages, searches):
+    # cache_control: every search sends the whole conversation again, and cached text costs a twentieth as much.
     body = {"model": MODEL, "fallbacks": "default", "max_tokens": 16000, "output_config": {"effort": "medium"},
+            "cache_control": {"type": "ephemeral"},
             "tools": [{"type": "web_search_20260318", "name": "web_search", "max_uses": searches}], "messages": messages}
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(), headers={
         "x-api-key": os.environ["ANTHROPIC_API_KEY"].strip(), "anthropic-version": "2026-10-21",
@@ -168,10 +152,10 @@ def ask(messages, searches):
 
 
 def price(u):
-    """Rough cost in US dollars at Claude Opus 5.6 list prices, plus one cent per web search."""
-    tokens = (u.get("input_tokens", 0) * 4 + u.get("cache_creation_input_tokens", 0) * 5
-              + u.get("cache_read_input_tokens", 0) * 0.2 + u.get("output_tokens", 0) * 20) / 1e6
-    return tokens + 0.01 * (u.get("server_tool_use") or {}).get("web_search_requests", 0)
+    """Rough cost in US dollars at Claude Sonnet 5.6 list prices, plus one cent per web search."""
+    tokens = ((u.get("input_tokens") or 0) * 2 + (u.get("cache_creation_input_tokens") or 0) * 2.5
+              + (u.get("cache_read_input_tokens") or 0) * 0.1 + (u.get("output_tokens") or 0) * 10) / 1e6
+    return tokens + 0.01 * ((u.get("server_tool_use") or {}).get("web_search_requests") or 0)
 
 
 def answer_text(blocks):
@@ -189,7 +173,10 @@ def claude(prompt, searches=SEARCHES):
     cost = 0.0
     for _ in range(4):
         r = ask(messages, searches)
-        cost += price(r.get("usage", {}))
+        u = r.get("usage", {})
+        cost += price(u)
+        print("Tokens: " + ", ".join(f"{k} {u.get(k) or 0}" for k in (
+            "input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")))
         blocks += r["content"]
         if r.get("stop_reason") != "pause_turn":
             break
@@ -263,19 +250,7 @@ def main():
     if not picked(text, groups):
         sys.exit("Claude's answer didn't have three clear picks:\n" + text)
     if missed:
-        # One more try for a pick Claude could not check. If it goes wrong, the first answer stands.
-        print(f"Not checked: {missed}. Asking Claude to check.", flush=True)
-        try:
-            again, more = claude(recheck_prompt(day, text, missed, groups), RECHECK)
-            again, still = unchecked(again)
-            if picked(again, groups):
-                text = again
-                sources = (sources + [s for s in more if s not in sources])[:6]
-                print(f"Still not checked: {still}." if still else "All three picks checked.")
-            else:
-                print("The second answer didn't have three clear picks, so the first one stands.")
-        except Failed as e:
-            print(f"Couldn't check again ({e}), so the first answer stands.")
+        print(f"Not checked: {missed}. The injury notes say so.")
     json.dump({"date": day, "text": text, "sources": sources,
                "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")},
               open(OUT, "w"), ensure_ascii=False, indent=1)
