@@ -49,7 +49,7 @@ def feed_groups(day):
     feed = mp.get(mp.GROUPS)
     if feed.get("date") != day:
         return {}
-    return {int(g.get("id", i + 1)): [{"id": p["pid"], "name": p["name"], "team": p["team"]} for p in g["players"] if p.get("pid")]
+    return {int(g.get("id", i + 1)): [{"id": int(p["pid"]), "name": p["name"], "team": p["team"]} for p in g["players"] if p.get("pid")]
             for i, g in enumerate(feed["groups"])}
 
 
@@ -66,7 +66,11 @@ def publish_groups(day, now):
     except mp.NotYet as e:
         print(e)
         return None
+    except Exception as e:      # a site is down: the next run tries again
+        print(f"Couldn't get today's groups: {e!r}")
+        return None
     for g in groups:
+        g["group"] = int(g["group"])
         for p in g["players"]:
             p["id"] = ids.get((g["group"], p["name"], p["team"]))
     new = {"date": day, "updated": now.isoformat(timespec="seconds"),
