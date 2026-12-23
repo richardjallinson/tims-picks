@@ -1,0 +1,37 @@
+name: Jerry's picks
+
+# Publishes the day's groups for Jerry (ChatGPT) in the morning, and checks Jerry's picks as soon as
+# they are saved. No AI is called, so it costs nothing.
+on:
+  push:
+    branches: [main]
+    paths: [jerry/picks.csv]
+  schedule:
+    - cron: "12,42 13-16 * * *"
+    - cron: "12 17-23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: jerry
+
+jobs:
+  jerry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 100
+      - run: python3 jerry.py
+      - name: Publish
+        run: |
+          git add jerry/groups.json jerry/accepted.json 2>/dev/null || git add jerry
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Jerry: groups and checked picks for $(TZ=America/Toronto date +%F)"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q && exit 0; sleep 5; done
+          exit 1
