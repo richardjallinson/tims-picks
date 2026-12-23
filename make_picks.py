@@ -13,6 +13,12 @@ OUT = "picks.json"
 MODEL = "claude-opus-5-6"
 TORONTO = ZoneInfo("America/Toronto")
 NOON = 12
+SEARCHES = 12       # web searches Claude may run for the day's picks
+RECHECK = 4         # extra searches when a pick is still unchecked after that
+
+
+class Failed(Exception):
+    """Claude could not be asked, or declined."""
 
 
 class NotYet(Exception):
@@ -94,7 +100,7 @@ def load(day):
 
 
 def prompt_for(day, groups):
-    return f"""You help people with the Tim Hortons NHL Hockey Challenge: pick one player from each group; a pick wins if that player scores a goal tonight ({day}). For each group, choose the player most likely to score. First narrow each group to its best one or two from the numbers. Then check current news for injuries, scratches and line changes for those finalists, and skip anyone ruled out. You have only five web searches in total, so run them one at a time and cover the top choice in all three groups before looking up anyone else. Weigh goals per game most, then recent form, power-play role, ice time and the opponent's goals against.
+    return f"""You help people with the Tim Hortons NHL Hockey Challenge: pick one player from each group; a pick wins if that player scores a goal tonight ({day}). For each group, choose the player most likely to score. First narrow each group to its best one or two from the numbers. Then check current news for injuries, scratches and line changes for those finalists, and skip anyone ruled out. You have {SEARCHES} web searches in total. Run them one at a time, never several at once, because a search that fails still uses one up. Cover the top choice in all three groups before looking up anyone else. Weigh goals per game most, then recent form, power-play role, ice time and the opponent's goals against.
 
 Data (NHL stats, full season):
 {json.dumps(groups, ensure_ascii=False)}
@@ -104,12 +110,45 @@ Pick #1: Name (TEAM) - reason
 Pick #2: Name (TEAM) - reason
 Pick #3: Name (TEAM) - reason
 Each reason is two or three short sentences in everyday language: the main facts behind the choice (scoring, recent form, power play, opponent, any news you found), and why this player over the next best one in the group.
-Injury notes: one short line per injury, scratch or pick you could not check, or "None found". Start your answer directly with "Pick #1:" and don't mention your searches or tools."""
+Injury notes: one short line per injury, scratch or pick you could not check, or "None found".
+{LAST_LINE}
+Start your answer directly with "Pick #1:" and don't mention your searches or tools."""
 
 
-def ask(messages):
+LAST_LINE = """Then end with one last line, exactly "Unchecked picks: none", or "Unchecked picks:" followed by the numbers of the picks you could not confirm are playing tonight from a search, for example "Unchecked picks: 3"."""
+
+
+def unchecked(text):
+    """Splits off the last line. Returns the answer without it, and the picks (1 to 3) Claude could not check."""
+    found = list(re.finditer(r"^[ \t]*Unchecked picks?\s*:[^\n]*\n?", text, re.I | re.M))
+    if not found:
+        return text.strip(), []
+    numbers = sorted({int(n) for n in re.findall(r"[1-3]", found[-1].group().split(":", 1)[1])})
+    for m in reversed(found):
+        text = text[:m.start()] + text[m.end():]
+    return text.strip(), numbers
+
+
+def recheck_prompt(day, text, numbers, groups):
+    which = " and ".join(f"Pick #{n}" for n in numbers)
+    data = [g for g in groups if g["group"] in numbers]
+    return f"""Earlier today you made these picks for the Tim Hortons NHL Hockey Challenge (one player from each group; a pick wins if that player scores a goal tonight, {day}). You ran out of web searches before you could confirm that {which} is playing tonight:
+
+{text}
+
+Check current news (injuries, scratches, tonight's projected lineup) for {which} only. You have {RECHECK} web searches. Run them one at a time, never several at once. If that player is ruled out or doubtful, replace him with the next best player from his group in the data below, and say why in the reason.
+
+Data for {which} (NHL stats, full season):
+{json.dumps(data, ensure_ascii=False)}
+
+Then write the complete answer again in plain text, no markdown symbols, in the same format: all three picks with their reasons, then Injury notes. Keep the picks you were not asked to check, and their reasons, word for word. Update the injury notes with what you found.
+{LAST_LINE}
+Start your answer directly with "Pick #1:" and don't mention your searches or tools."""
+
+
+def ask(messages, searches):
     body = {"model": MODEL, "fallbacks": "default", "max_tokens": 16000, "output_config": {"effort": "medium"},
-            "tools": [{"type": "web_search_20260318", "name": "web_search", "max_uses": 5}], "messages": messages}
+            "tools": [{"type": "web_search_20260318", "name": "web_search", "max_uses": searches}], "messages": messages}
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(), headers={
         "x-api-key": os.environ["ANTHROPIC_API_KEY"].strip(), "anthropic-version": "2026-10-21",
         "anthropic-beta": "server-side-fallback-2026-07-01", "content-type": "application/json"})
@@ -120,7 +159,11 @@ def ask(messages):
         except urllib.error.HTTPError as e:
             detail = e.read().decode(errors="replace")[:500]
             if e.code not in (429, 500, 529) or attempt == 2:
-                sys.exit(f"Claude request failed ({e.code}): {detail}")
+                raise Failed(f"Claude request failed ({e.code}): {detail}")
+            time.sleep(60)
+        except OSError as e:        # the connection dropped or timed out
+            if attempt == 2:
+                raise Failed(f"Claude request failed: {e}")
             time.sleep(60)
 
 
@@ -131,12 +174,21 @@ def price(u):
     return tokens + 0.01 * (u.get("server_tool_use") or {}).get("web_search_requests", 0)
 
 
-def claude(prompt):
+def answer_text(blocks):
+    """What Claude wrote after its last search. Remarks made between searches are not part of the answer."""
+    last = max((i for i, b in enumerate(blocks) if b["type"] != "text" and b["type"] != "thinking"), default=-1)
+    after = "".join(b["text"] for b in blocks[last + 1:] if b["type"] == "text").strip()
+    if re.search(r"Pick\s*#?\s*1\s*:", after):
+        return after
+    return "".join(b["text"] for b in blocks if b["type"] == "text").strip()
+
+
+def claude(prompt, searches=SEARCHES):
     messages = [{"role": "user", "content": prompt}]
     blocks = []     # everything Claude wrote and found, also from before a pause
     cost = 0.0
     for _ in range(4):
-        r = ask(messages)
+        r = ask(messages, searches)
         cost += price(r.get("usage", {}))
         blocks += r["content"]
         if r.get("stop_reason") != "pause_turn":
@@ -144,11 +196,14 @@ def claude(prompt):
         messages.append({"role": "assistant", "content": r["content"]})
     print(f"Estimated cost: ${cost:.2f}")
     if r.get("stop_reason") == "refusal":
-        sys.exit("Claude declined the request.")
-    text = "".join(b["text"] for b in blocks if b["type"] == "text").strip()
+        raise Failed("Claude declined the request.")
+    text = answer_text(blocks)
     sources, seen = [], set()
-    for b in blocks:
-        if b["type"] == "web_search_tool_result" and isinstance(b["content"], list):
+    results = [b for b in blocks if b["type"] == "web_search_tool_result"]
+    failed = [b["content"].get("error_code", "?") for b in results if isinstance(b["content"], dict)]
+    print(f"Searches: {len(results) - len(failed)} worked, {len(failed)} failed {failed if failed else ''}".rstrip())
+    for b in results:
+        if isinstance(b["content"], list):
             for s in b["content"]:
                 u = s.get("url", "")
                 if u.startswith("https://") and u not in seen:
@@ -200,9 +255,27 @@ def main():
     if dry:
         print(prompt[:1500], "...\n", [len(g["players"]) for g in groups])
         return
-    text, sources = claude(prompt)
+    try:
+        text, sources = claude(prompt)
+    except Failed as e:
+        sys.exit(str(e))
+    text, missed = unchecked(text)
     if not picked(text, groups):
         sys.exit("Claude's answer didn't have three clear picks:\n" + text)
+    if missed:
+        # One more try for a pick Claude could not check. If it goes wrong, the first answer stands.
+        print(f"Not checked: {missed}. Asking Claude to check.", flush=True)
+        try:
+            again, more = claude(recheck_prompt(day, text, missed, groups), RECHECK)
+            again, still = unchecked(again)
+            if picked(again, groups):
+                text = again
+                sources = (sources + [s for s in more if s not in sources])[:6]
+                print(f"Still not checked: {still}." if still else "All three picks checked.")
+            else:
+                print("The second answer didn't have three clear picks, so the first one stands.")
+        except Failed as e:
+            print(f"Couldn't check again ({e}), so the first answer stands.")
     json.dump({"date": day, "text": text, "sources": sources,
                "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")},
               open(OUT, "w"), ensure_ascii=False, indent=1)
