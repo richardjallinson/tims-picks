@@ -3,7 +3,8 @@
 Claude's daily picks for the Tim Hortons NHL Hockey Challenge, read by the Puck Picker app. Jerry (ChatGPT) picks separately, below.
 
 A scheduled job asks Claude once a day at about 12:00 PM Toronto time and saves the answer in
-`picks.json`. It needs the repository secret `ANTHROPIC_API_KEY`. To run it by hand, open
+`picks.json`. Claude gets each player's NHL numbers and the opposing goalies' save percentages,
+and searches the news for injuries and who starts in goal. It needs the repository secret `ANTHROPIC_API_KEY`. To run it by hand, open
 Actions, choose "Claude's daily picks" and press Run workflow. It does nothing if today's picks
 are already out.
 
