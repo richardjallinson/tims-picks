@@ -1,0 +1,37 @@
+name: Look back
+
+# Saves the day's three groups before the games, and who scored after them, for the app's Look back page.
+# No AI is called, so it costs nothing.
+on:
+  push:
+    branches: [main]
+    paths: [lookback.py, .github/workflows/lookback.yml]
+  schedule:
+    - cron: "24,54 13-23 * * *"
+    - cron: "24 0,3-8,11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: look-back
+
+jobs:
+  look-back:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 100
+      - run: python3 lookback.py
+      - name: Publish
+        run: |
+          [ -d history ] && git add history
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Look back: groups and scorers, $(TZ=America/Toronto date +%F)"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q && exit 0; sleep 5; done
+          exit 1
