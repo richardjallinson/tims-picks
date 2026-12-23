@@ -20,4 +20,9 @@ Jerry makes her own three picks and never sees Claude's. No AI is called from he
 A pick counts when it is for today, the player is in that group, and his game hasn't started. A later row for
 the same group replaces the earlier one until that player's game starts. The app reads only `accepted.json`.
 
+## Look back
+
+`lookback.py` saves each day's three groups before the games and who scored after them, in `history/days.json`.
+The app's Look back page reads that file. No AI is called, so it's free.
+
 Not affiliated with Tim Hortons or the NHL.
