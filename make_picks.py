@@ -98,12 +98,29 @@ def load(day):
     return groups
 
 
-def prompt_for(day, groups):
-    return f"""You help people with the Tim Hortons NHL Hockey Challenge: pick one player from each group; a pick wins if that player scores a goal tonight ({day}). For each group, choose the player most likely to score. First narrow each group to its best one or two from the numbers. Then check current news for injuries, scratches and line changes for those finalists, and skip anyone ruled out. You have {SEARCHES} web searches in total. Run them one at a time, never several at once, because a search that fails still uses one up. Cover the top choice in all three groups before looking up anyone else. Weigh goals per game most, then recent form, power-play role, ice time and the opponent's goals against.
+def goalies(groups):
+    """The goalies each group player may face tonight: {opponent: [most starts first]}. A club whose numbers
+    can't be read is left out, so the picks still go ahead."""
+    def club(team):
+        try:
+            rows = get(f"{NHL}club-stats/{team}/now")["goalies"]
+        except Exception:
+            return team, None
+        rows = sorted((g for g in rows if g.get("gamesStarted")), key=lambda g: -g["gamesStarted"])[:3]
+        return team, [{"name": f'{g["firstName"]["default"]} {g["lastName"]["default"]}', "starts": g["gamesStarted"],
+                       "savePct": round(g.get("savePercentage") or 0, 3),
+                       "goalsAgainstAvg": round(g.get("goalsAgainstAverage") or 0, 2)} for g in rows]
+    teams = sorted({p["opponent"] for g in groups for p in g["players"]})
+    with cf.ThreadPoolExecutor(6) as ex:
+        return {team: rows for team, rows in ex.map(club, teams) if rows}
+
+
+def prompt_for(day, groups, nets=None):
+    return f"""You help people with the Tim Hortons NHL Hockey Challenge: pick one player from each group; a pick wins if that player scores a goal tonight ({day}). For each group, choose the player most likely to score. First narrow each group to its best one or two from the numbers. Then check current news for injuries, scratches and line changes for those finalists, and skip anyone ruled out. You have {SEARCHES} web searches in total. Run them one at a time, never several at once, because a search that fails still uses one up. Cover the top choice in all three groups before looking up anyone else. Weigh goals per game most, then recent form, power-play role, ice time, the opponent's goals against and the goalie he is likely to face.{" The goalies listed are each opponent's, with the most starts first. The higher a goalie's save percentage next to the others listed, the less likely a goal against him. When you search, also note who is expected to start in goal for the finalists' opponents, and say so in the reason if it changed your choice." if nets else ""}
 
 Data (NHL stats, full season):
 {json.dumps(groups, ensure_ascii=False)}
-
+{"Opposing goalies this season, by team:" + chr(10) + json.dumps(nets, ensure_ascii=False) + chr(10) if nets else ""}
 Answer in plain text, no markdown symbols. Format:
 Pick #1: Name (TEAM) - reason
 Pick #2: Name (TEAM) - reason
@@ -238,9 +255,10 @@ def main():
     except NotYet as e:
         print(e)
         return
-    prompt = prompt_for(day, groups)
+    nets = goalies(groups)
+    prompt = prompt_for(day, groups, nets)
     if dry:
-        print(prompt[:1500], "...\n", [len(g["players"]) for g in groups])
+        print(prompt[:1500], "...\n", [len(g["players"]) for g in groups], nets)
         return
     try:
         text, sources = claude(prompt)
