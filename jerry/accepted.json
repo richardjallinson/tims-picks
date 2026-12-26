@@ -1,0 +1,38 @@
+{
+ "checked": "2026-12-26",
+ "problems": [],
+ "days": {
+  "2026-12-26": [
+   {
+    "group": 1,
+    "id": 8480797,
+    "name": "Joel Farabee",
+    "team": "CGY",
+    "opponent": "VAN",
+    "away": false,
+    "reason": "13 goals and first power-play role against Vancouver.",
+    "saved": "2026-12-26T15:58:08-05:00"
+   },
+   {
+    "group": 2,
+    "id": 8478403,
+    "name": "Jack Eichel",
+    "team": "VGK",
+    "opponent": "SJS",
+    "away": true,
+    "reason": "15 shots in his last five games against a San Jose team allowing 3.7 goals per game.",
+    "saved": "2026-12-26T15:58:08-05:00"
+   },
+   {
+    "group": 3,
+    "id": 8478136,
+    "name": "Jacob Middleton",
+    "team": "CGY",
+    "opponent": "VAN",
+    "away": false,
+    "reason": "Four goals and a projected top-pair role against Vancouver.",
+    "saved": "2026-12-26T15:58:08-05:00"
+   }
+  ]
+ }
+}
