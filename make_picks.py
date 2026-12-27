@@ -4,7 +4,7 @@ Tims Scanner app reads. Runs at 4 PM Toronto time on game days, from GitHub Acti
 
 Usage: make_picks.py [--dry-run]   (--dry-run prints the request and doesn't call Claude)
 Needs ANTHROPIC_API_KEY. Does nothing if today's picks are already written."""
-import concurrent.futures as cf, datetime, json, os, re, sys, time, urllib.error, urllib.request
+import concurrent.futures as cf, datetime, json, os, re, sys, time, unicodedata, urllib.error, urllib.request
 from zoneinfo import ZoneInfo
 
 GROUPS = "https://geekahedron.com/tools/hockey/data/today.json"
@@ -214,7 +214,7 @@ def load(day):
     against = {s["teamAbbrev"]["default"]: round(s["goalAgainst"] / max(s["gamesPlayed"], 1), 2)
                for s in get(NHL + "standings/now")["standings"]}
     groups = []
-    UNAVAILABLE[:] = [{"name": p["name"], "team": p["team"]} for g in feed["groups"] for p in g["players"]
+    UNAVAILABLE[:] = [{"id": p.get("pid"), "name": p["name"], "team": p["team"]} for g in feed["groups"] for p in g["players"]
                       if p.get("team") in opponent and (p.get("available") is False or p.get("unavailable"))]
     with cf.ThreadPoolExecutor(6) as ex:
         for i, g in enumerate(feed["groups"]):
@@ -267,7 +267,85 @@ Start your answer directly with "Pick #1:" and don't mention your searches or to
 THOROUGH_TEXT = """ Be thorough today. Before you search, go through every player in every group in the data, not only the well-known names: goals and shots per game, last five games, power-play goals, ice time, rest, and the opponent's goals against and goalies. Keep the best two or three in each group as finalists. Then use the searches on those finalists and their opponents: tonight's projected lines and power-play units, injuries and scratches, the expected starting goalie, and whether the opponent is missing key defenders. Use all the searches you need, and change a pick when the news calls for it."""
 
 
-LAST_LINE = """Then end with one last line, exactly "Unchecked picks: none", or "Unchecked picks:" followed by the numbers of the picks you could not confirm are playing tonight from a search, for example "Unchecked picks: 3"."""
+LAST_LINE = """Then end with these four lines, each on its own line and exactly in this form. The app reads them, so use the names and team letters as they are written in the data, separate entries with semicolons, and write "none" when a line has nothing.
+Out tonight: every player in the three groups you are confident will not play tonight (injured, scratched, suspended), for example "Out tonight: Evgeni Malkin (PIT); Sam Smith (TOR)". Leave out players who are only doubtful.
+Back tonight: players whose data has "missedTeamGames" but who you found are confirmed to play tonight, in the same form.
+Starters: tonight's expected starting goalie for each team you could find one for, with Confirmed, Likely or Unconfirmed, for example "Starters: DAL Jake Oettinger (Confirmed); MTL Jacob Fowler (Likely)".
+Unchecked picks: exactly "Unchecked picks: none", or the numbers of the picks you could not confirm are playing tonight from a search, for example "Unchecked picks: 3"."""
+
+
+def trailer(text, label):
+    """Takes the last "<label>: ..." line out of the answer. Returns the answer without any such line, and
+    that line's entries (split on semicolons; empty for "none" or when the line is missing)."""
+    found = list(re.finditer(rf"^[ \t]*{label}\s*:([^\n]*)\n?", text, re.I | re.M))
+    if not found:
+        return text, []
+    body = found[-1].group(1).strip().strip(".")
+    for m in reversed(found):
+        text = text[:m.start()] + text[m.end():]
+    if re.fullmatch(r"none\W*", body, re.I):
+        return text, []
+    return text, [e.strip() for e in body.split(";") if e.strip()]
+
+
+def plain(name):
+    """Letters only, without accents or capitals, so "Stützle" and "Stutzle" are the same name."""
+    name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z]", "", name.lower())
+
+
+def find_players(entries, groups):
+    """Matches "Name (TEAM)" entries to players in today's groups. Anything that doesn't match exactly one
+    player is dropped, so a slip by Claude can't mark the wrong man."""
+    everyone = [p for g in groups for p in g["players"]]
+    out = []
+    for e in entries:
+        m = re.match(r"\s*([^()]+?)\s*(?:\(([A-Za-z]{2,3})\))?\W*$", e)
+        if not m:
+            continue
+        hits = [p for p in everyone if plain(p["name"]) == plain(m.group(1)) and (not m.group(2) or p["team"] == m.group(2).upper())]
+        if len(hits) == 1 and hits[0] not in out:
+            out.append(hits[0])
+    return out
+
+
+def find_starters(entries, nets):
+    """{"DAL": {"name", "status", "savePct", "starts"}} from "DAL Jake Oettinger (Confirmed)" entries. The save
+    percentage comes from the NHL numbers when the name matches one of that team's goalies."""
+    out = {}
+    for e in entries:
+        m = re.match(r"\s*([A-Za-z]{2,3})\s+([^()]+?)\s*\((confirmed|likely|unconfirmed)\)\W*$", e, re.I)
+        if not m:
+            continue
+        team, name, status = m.group(1).upper(), m.group(2).strip(), m.group(3).capitalize()
+        row = {"name": name, "status": status}
+        last = plain(name.split()[-1])
+        known = [g for g in (nets or {}).get(team, []) if plain(g["name"].split()[-1]) == last]
+        if len(known) == 1:
+            row.update(name=known[0]["name"], savePct=known[0]["savePct"], starts=known[0]["starts"])
+        out[team] = row
+    return out
+
+
+def news(groups, nets, out_entries, back_entries, starter_entries, unavailable=()):
+    """What the app needs to mark players out and to know tonight's goalies. Returns (out, back, starters)."""
+    back = find_players(back_entries, groups)
+    out, seen = [], set()
+    def add(p, note):
+        if p.get("id") and p["id"] not in seen:
+            seen.add(p["id"])
+            out.append({"id": p["id"], "name": p["name"], "team": p["team"], "note": note})
+    for u in unavailable:
+        add(u, "Marked unavailable in the Tims list")
+    for p in find_players(out_entries, groups):
+        add(p, "Not expected to play tonight")
+    for g in groups:
+        for p in g["players"]:
+            n = p.get("missedTeamGames")
+            if n and p not in back:
+                games = "game" if n == 1 else f"{n} games"
+                add(p, f"Has not played since {nice(p['lastGame'])}, missed his team's last {games}")
+    return out, [p["id"] for p in back if p.get("id")], find_starters(starter_entries, nets)
 
 
 def unchecked(text):
@@ -429,12 +507,22 @@ def main():
     except Failed as e:
         sys.exit(str(e))
     text, missed = unchecked(text)
+    text, out_said = trailer(text, "Out tonight")
+    text, back_said = trailer(text, "Back tonight")
+    text, starters_said = trailer(text, "Starters")
+    text = text.strip()
     if not picked(text, groups):
         sys.exit("Claude's answer didn't have three clear picks:\n" + text)
     if missed:
         print(f"Not checked: {missed}. The injury notes say so.")
     text = with_out_lines(text, out_lines(groups, UNAVAILABLE))
-    json.dump({"date": day, "text": text, "sources": sources,
+    try:        # extra facts for the app; the picks go out even if this part trips
+        out, back, starters = news(groups, nets, out_said, back_said, starters_said, UNAVAILABLE)
+    except Exception as e:
+        print(f"Could not work out the out list and starters: {e}")
+        out, back, starters = [], [], {}
+    print(f"For the app: {len(out)} out, {len(back)} back, {len(starters)} starters")
+    json.dump({"date": day, "text": text, "sources": sources, "out": out, "back": back, "starters": starters,
                "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")},
               open(OUT, "w"), ensure_ascii=False, indent=1)
     print(text)
