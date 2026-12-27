@@ -77,7 +77,7 @@ def player_line(item, opponent, back_to_back, against):
     opp = opponent.get(team)
     if not opp:
         return None
-    d = {"name": item["name"], "team": team, "opponent": opp,
+    d = {"id": item["pid"], "name": item["name"], "team": team, "opponent": opp,
          "ownBackToBack": team in back_to_back, "oppBackToBack": opp in back_to_back,
          "oppGoalsAgainstPerGame": against.get(opp)}
     try:
@@ -90,7 +90,86 @@ def player_line(item, opponent, back_to_back, against):
                  toiMin=round(sum(minutes(g.get("toi")) for g in log) / len(log), 1),
                  last5Goals=sum(g["goals"] for g in log[:5]), last5Points=sum(g["points"] for g in log[:5]),
                  last5Shots=sum(g.get("shots", 0) for g in log[:5]))
+        last = max(g["gameDate"] for g in log)
+        if (max(log, key=lambda g: g["gameDate"]).get("teamAbbrev") or team) == team:   # not just traded
+            d["lastGame"] = last
     return d
+
+
+def team_days(team, day):
+    """The dates of the team's finished games this season, before `day`."""
+    try:
+        games = get(f"{NHL}club-schedule-season/{team}/now")["games"]
+    except Exception:
+        return team, None
+    return team, sorted((g["gameDate"], g["id"]) for g in games if g.get("gameType") == 2 and g["gameDate"] < day
+                        and g.get("gameState") in ("OFF", "FINAL"))
+
+
+def dressed(game):
+    """The ids of everyone who played in that game, from its box score. None if it can't be read."""
+    try:
+        stats = get(f"{NHL}gamecenter/{game}/boxscore")["playerByGameStats"]
+    except Exception:
+        return None
+    return {p["playerId"] for side in ("awayTeam", "homeTeam") for k in ("forwards", "defense") for p in stats[side].get(k, [])}
+
+
+def mark_missed(groups, day):
+    """Adds missedTeamGames to every player who sat out his team's most recent game or games. Free: NHL data only."""
+    teams = sorted({p["team"] for g in groups for p in g["players"]})
+    with cf.ThreadPoolExecutor(6) as ex:
+        played = dict(ex.map(lambda t: team_days(t, day), teams))
+    boxes = {}
+    for g in groups:
+        for p in g["players"]:
+            days = played.get(p["team"])
+            if days and p.get("lastGame"):
+                after = [(d, game) for d, game in days if d > p["lastGame"]]
+                # A player's log can be hours behind after a late game, so the box score of his team's
+                # latest game has the last word on whether he played in it.
+                if after:
+                    game = after[-1][1]
+                    if game not in boxes:
+                        boxes[game] = dressed(game)
+                    if boxes[game] is None or p["id"] in boxes[game]:
+                        if boxes[game] is not None:
+                            p["lastGame"] = after[-1][0]
+                        continue
+                    p["missedTeamGames"] = len(after)
+
+
+def nice(date):
+    d = datetime.date.fromisoformat(date)
+    return f"{d:%b} {d.day}"
+
+
+def out_lines(groups, unavailable=()):
+    """One line for every player in today's groups who looks injured or out, whoever was picked."""
+    lines = [f'{u["name"]} ({u["team"]}): marked unavailable in the Tims list.' for u in unavailable]
+    for g in groups:
+        for p in g["players"]:
+            n = p.get("missedTeamGames")
+            if n:
+                games = "game" if n == 1 else f"{n} games"
+                lines.append(f"{p['name']} ({p['team']}): has not played since {nice(p['lastGame'])}, missed his "
+                             f"team's last {games}. Check before picking him.")
+    return lines
+
+
+def with_out_lines(text, lines):
+    """Adds the lines to the Injury notes, skipping any player the notes already name."""
+    head, sep, notes = text.rpartition("Injury notes:")
+    if not sep:
+        head, notes = text.rstrip() + "\n\n", ""
+    kept = [l for l in notes.strip().splitlines() if l.strip() and not re.fullmatch(r"\W*none found\W*", l.strip(), re.I)]
+    said = " ".join(kept).lower()
+    extra = [l for l in lines if l.split(" (")[0].split()[-1].lower() not in said]
+    body = kept + extra
+    return head + "Injury notes:\n" + ("\n".join(body) if body else "None found")
+
+
+UNAVAILABLE = []    # players the Tims list itself marks as unavailable today, filled by load()
 
 
 def load(day):
@@ -109,6 +188,8 @@ def load(day):
     against = {s["teamAbbrev"]["default"]: round(s["goalAgainst"] / max(s["gamesPlayed"], 1), 2)
                for s in get(NHL + "standings/now")["standings"]}
     groups = []
+    UNAVAILABLE[:] = [{"name": p["name"], "team": p["team"]} for g in feed["groups"] for p in g["players"]
+                      if p.get("team") in opponent and (p.get("available") is False or p.get("unavailable"))]
     with cf.ThreadPoolExecutor(6) as ex:
         for i, g in enumerate(feed["groups"]):
             items = [p for p in g["players"] if p.get("pid") and p.get("available") is not False and not p.get("unavailable")]
@@ -117,6 +198,10 @@ def load(day):
     groups.sort(key=lambda g: g["group"])
     if len(groups) != 3 or not all(g["players"] for g in groups):
         raise NotYet("Not every group has players left to pick. Will try again later.")
+    try:
+        mark_missed(groups, day)
+    except Exception as e:      # the picks still go ahead without the warning
+        print(f"Could not check who missed recent games: {e}")
     return groups
 
 
@@ -148,7 +233,7 @@ Pick #1: Name (TEAM) - reason
 Pick #2: Name (TEAM) - reason
 Pick #3: Name (TEAM) - reason
 Each reason is two or three short sentences in everyday language: the main facts behind the choice (scoring, recent form, power play, opponent, any news you found), and why this player over the next best one in the group.
-Injury notes: one short line per injury, scratch or pick you could not check, or "None found".
+Injury notes: one short line per injury, scratch or pick you could not check, or "None found". Report every player in today's three groups you learn is injured, out or doubtful, not only your own picks, each on its own line starting with his full name and a colon. A player whose data has "missedTeamGames" sat out his team's most recent games (his last game is "lastGame"): treat him as likely out, do not pick him unless a search confirms he returns tonight, and give him a line here.
 {LAST_LINE}
 Start your answer directly with "Pick #1:" and don't mention your searches or tools."""
 
@@ -301,6 +386,7 @@ def main():
         sys.exit("Claude's answer didn't have three clear picks:\n" + text)
     if missed:
         print(f"Not checked: {missed}. The injury notes say so.")
+    text = with_out_lines(text, out_lines(groups, UNAVAILABLE))
     json.dump({"date": day, "text": text, "sources": sources,
                "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")},
               open(OUT, "w"), ensure_ascii=False, indent=1)
