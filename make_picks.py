@@ -11,9 +11,22 @@ GROUPS = "https://geekahedron.com/tools/hockey/data/today.json"
 NHL = "https://api-web.nhle.com/v1/"
 OUT = "picks.json"
 MODEL = "claude-sonnet-5-6"
+# The owner asked (Dec 27, 2026) for Claude Fable 5.2 and a more thorough check up to and including
+# this day. From the day after, the cheaper everyday settings below come back by themselves.
+THOROUGH_UNTIL = "2027-01-03"
+THOROUGH = {"model": "claude-fable-5-2", "searches": 12, "effort": "high"}
+# US dollars per million tokens: input, cache write, cache read, output.
+PRICES = {"claude-sonnet-5-6": (2, 2.5, 0.1, 10), "claude-fable-5-2": (8, 10, 0.2, 40)}
 TORONTO = ZoneInfo("America/Toronto")
 NOON = 12
 SEARCHES = 5        # web searches Claude may run for the day's picks. Each one adds to the cost.
+
+
+def settings(day):
+    """The model, search count and effort for that day's picks."""
+    if day <= THOROUGH_UNTIL:
+        return dict(THOROUGH)
+    return {"model": MODEL, "searches": SEARCHES, "effort": "medium"}
 
 
 class Failed(Exception):
@@ -115,8 +128,8 @@ def goalies(groups):
         return {team: rows for team, rows in ex.map(club, teams) if rows}
 
 
-def prompt_for(day, groups, nets=None):
-    return f"""You help people with the Tim Hortons NHL Hockey Challenge: pick one player from each group; a pick wins if that player scores a goal tonight ({day}). For each group, choose the player most likely to score. First narrow each group to its best one or two from the numbers. Then check current news for injuries, scratches and line changes for those finalists, and skip anyone ruled out. You have {SEARCHES} web searches in total. Run them one at a time, never several at once, because a search that fails still uses one up. Cover the top choice in all three groups before looking up anyone else. Weigh goals per game most, then recent form, power-play role, ice time, the opponent's goals against and the goalie he is likely to face.{" The goalies listed are each opponent's, with the most starts first. The higher a goalie's save percentage next to the others listed, the less likely a goal against him. When you search, also note who is expected to start in goal for the finalists' opponents, and say so in the reason if it changed your choice." if nets else ""}
+def prompt_for(day, groups, nets=None, searches=SEARCHES, thorough=False):
+    return f"""You help people with the Tim Hortons NHL Hockey Challenge: pick one player from each group; a pick wins if that player scores a goal tonight ({day}). For each group, choose the player most likely to score. First narrow each group to its best one or two from the numbers. Then check current news for injuries, scratches and line changes for those finalists, and skip anyone ruled out. You have {searches} web searches in total. Run them one at a time, never several at once, because a search that fails still uses one up. Cover the top choice in all three groups before looking up anyone else.{THOROUGH_TEXT if thorough else ""} Weigh goals per game most, then recent form, power-play role, ice time, the opponent's goals against and the goalie he is likely to face.{" The goalies listed are each opponent's, with the most starts first. The higher a goalie's save percentage next to the others listed, the less likely a goal against him. When you search, also note who is expected to start in goal for the finalists' opponents, and say so in the reason if it changed your choice." if nets else ""}
 
 Data (NHL stats, full season):
 {json.dumps(groups, ensure_ascii=False)}
@@ -129,6 +142,9 @@ Each reason is two or three short sentences in everyday language: the main facts
 Injury notes: one short line per injury, scratch or pick you could not check, or "None found".
 {LAST_LINE}
 Start your answer directly with "Pick #1:" and don't mention your searches or tools."""
+
+
+THOROUGH_TEXT = """ Be thorough today. Before you search, go through every player in every group in the data, not only the well-known names: goals and shots per game, last five games, power-play goals, ice time, rest, and the opponent's goals against and goalies. Keep the best two or three in each group as finalists. Then use the searches on those finalists and their opponents: tonight's projected lines and power-play units, injuries and scratches, the expected starting goalie, and whether the opponent is missing key defenders. Use all the searches you need, and change a pick when the news calls for it."""
 
 
 LAST_LINE = """Then end with one last line, exactly "Unchecked picks: none", or "Unchecked picks:" followed by the numbers of the picks you could not confirm are playing tonight from a search, for example "Unchecked picks: 3"."""
@@ -145,9 +161,9 @@ def unchecked(text):
     return text.strip(), numbers
 
 
-def ask(messages, searches):
+def ask(messages, searches, model=MODEL, effort="medium"):
     # cache_control: every search sends the whole conversation again, and cached text costs a twentieth as much.
-    body = {"model": MODEL, "fallbacks": "default", "max_tokens": 16000, "output_config": {"effort": "medium"},
+    body = {"model": model, "fallbacks": "default", "max_tokens": 32000, "output_config": {"effort": effort},
             "cache_control": {"type": "ephemeral"},
             "tools": [{"type": "web_search_20260318", "name": "web_search", "max_uses": searches}], "messages": messages}
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(), headers={
@@ -155,7 +171,7 @@ def ask(messages, searches):
         "anthropic-beta": "server-side-fallback-2026-07-01", "content-type": "application/json"})
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(req, timeout=600) as r:
+            with urllib.request.urlopen(req, timeout=1500) as r:
                 return json.load(r)
         except urllib.error.HTTPError as e:
             detail = e.read().decode(errors="replace")[:500]
@@ -168,10 +184,11 @@ def ask(messages, searches):
             time.sleep(60)
 
 
-def price(u):
-    """Rough cost in US dollars at Claude Sonnet 5.6 list prices, plus one cent per web search."""
-    tokens = ((u.get("input_tokens") or 0) * 2 + (u.get("cache_creation_input_tokens") or 0) * 2.5
-              + (u.get("cache_read_input_tokens") or 0) * 0.1 + (u.get("output_tokens") or 0) * 10) / 1e6
+def price(u, model=MODEL):
+    """Rough cost in US dollars at the model's list prices, plus one cent per web search."""
+    i, w, c, o = PRICES[model]
+    tokens = ((u.get("input_tokens") or 0) * i + (u.get("cache_creation_input_tokens") or 0) * w
+              + (u.get("cache_read_input_tokens") or 0) * c + (u.get("output_tokens") or 0) * o) / 1e6
     return tokens + 0.01 * ((u.get("server_tool_use") or {}).get("web_search_requests") or 0)
 
 
@@ -184,14 +201,15 @@ def answer_text(blocks):
     return "".join(b["text"] for b in blocks if b["type"] == "text").strip()
 
 
-def claude(prompt, searches=SEARCHES):
+def claude(prompt, searches=SEARCHES, model=MODEL, effort="medium"):
     messages = [{"role": "user", "content": prompt}]
     blocks = []     # everything Claude wrote and found, also from before a pause
     cost = 0.0
+    print(f"Model: {model}, up to {searches} searches, effort {effort}")
     for _ in range(4):
-        r = ask(messages, searches)
+        r = ask(messages, searches, model, effort)
         u = r.get("usage", {})
-        cost += price(u)
+        cost += price(u, model)
         print("Tokens: " + ", ".join(f"{k} {u.get(k) or 0}" for k in (
             "input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")))
         blocks += r["content"]
@@ -256,12 +274,13 @@ def main():
         print(e)
         return
     nets = goalies(groups)
-    prompt = prompt_for(day, groups, nets)
+    how = settings(day)
+    prompt = prompt_for(day, groups, nets, how["searches"], how["model"] != MODEL)
     if dry:
-        print(prompt[:1500], "...\n", [len(g["players"]) for g in groups], nets)
+        print(how, "\n", prompt[:2600], "...\n", [len(g["players"]) for g in groups], nets)
         return
     try:
-        text, sources = claude(prompt)
+        text, sources = claude(prompt, how["searches"], how["model"], how["effort"])
     except Failed as e:
         sys.exit(str(e))
     text, missed = unchecked(text)
