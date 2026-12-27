@@ -1,11 +1,12 @@
 name: Claude's daily picks
 
-# Aims for 12:00 PM Toronto time. GitHub often starts scheduled jobs late, so the job starts about
-# 25 minutes early and waits for noon. The two times cover summer and winter; later runs only do
-# something if noon's run failed or the groups weren't posted yet.
+# Aims for 12:00 PM Toronto time, or 10:00 AM on a day whose first game starts before 3 PM.
+# GitHub often starts scheduled jobs hours late, so a daily timer outside GitHub also starts this
+# job by hand just before 10 AM; that run waits for the right time. The scheduled runs are the
+# backup, and only do something if the picks aren't out yet.
 on:
   schedule:
-    - cron: "33 15,16 * * *"
+    - cron: "33 13-16 * * *"
     - cron: "17 17-22 * * *"
   workflow_dispatch:
 
@@ -17,7 +18,7 @@ concurrency: daily-picks
 jobs:
   picks:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - name: Ask Claude

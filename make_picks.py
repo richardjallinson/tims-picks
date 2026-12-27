@@ -19,6 +19,8 @@ THOROUGH = {"model": "claude-fable-5-2", "searches": 12, "effort": "high"}
 PRICES = {"claude-sonnet-5-6": (2, 2.5, 0.1, 10), "claude-fable-5-2": (8, 10, 0.2, 40)}
 TORONTO = ZoneInfo("America/Toronto")
 NOON = 12
+EARLY = 10          # the hour to pick at when the first game starts before EARLY_GAME
+EARLY_GAME = 15     # 3 PM Toronto time
 SEARCHES = 5        # web searches Claude may run for the day's picks. Each one adds to the cost.
 
 
@@ -55,6 +57,13 @@ def games_on(day):
         if d["date"] == day:
             return d["games"]
     return []
+
+
+def pick_hour(games):
+    """Noon, or 10 AM on a day whose first game starts before 3 PM Toronto time."""
+    starts = [datetime.datetime.fromisoformat(g["startTimeUTC"].replace("Z", "+00:00")).astimezone(TORONTO)
+              for g in games if g.get("startTimeUTC")]
+    return EARLY if starts and min(starts).hour < EARLY_GAME else NOON
 
 
 def minutes(toi):
@@ -257,16 +266,20 @@ def main():
             pass
         if not os.environ.get("ANTHROPIC_API_KEY", "").strip():
             sys.exit("Add the ANTHROPIC_API_KEY secret first (Settings > Secrets and variables > Actions).")
-        if not games_on(day):
+        games = games_on(day)
+        if not games:
             print("No NHL games today, so no picks.")
             return
-        noon = now.replace(hour=NOON, minute=0, second=0, microsecond=0)
-        wait = (noon - now).total_seconds()
-        if wait > 45 * 60:
+        hour = pick_hour(games)
+        wait = (now.replace(hour=hour, minute=0, second=0, microsecond=0) - now).total_seconds()
+        # A run started by hand or by the daily timer (about 10 AM) may wait for noon. GitHub's own
+        # schedule fires often, so those runs only wait a short while.
+        longest = 150 if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" else 45
+        if wait > longest * 60:
             print("Too early; the next run does it.")
             return
         if wait > 0:
-            print(f"Waiting {wait / 60:.0f} minutes for noon.", flush=True)
+            print(f"Waiting {wait / 60:.0f} minutes for {hour}:00.", flush=True)
             time.sleep(wait)
     try:
         groups = load(day)
