@@ -1,13 +1,13 @@
 name: Claude's daily picks
 
-# Aims for 12:00 PM Toronto time, or 10:00 AM on a day whose first game starts before 3 PM.
+# Aims for 4:00 PM Toronto time on every game day. Games that have started by then are left out.
 # GitHub often starts scheduled jobs hours late, so a daily timer outside GitHub also starts this
-# job by hand just before 10 AM; that run waits for the right time. The scheduled runs are the
-# backup, and only do something if the picks aren't out yet.
+# job by hand shortly before 4 PM; that run waits for the time. The scheduled runs are the backup,
+# and only do something if the picks aren't out yet.
 on:
   schedule:
-    - cron: "33 13-16 * * *"
-    - cron: "17 17-22 * * *"
+    - cron: "33 19,20 * * *"
+    - cron: "17 21-23 * * *"
   workflow_dispatch:
 
 permissions:
