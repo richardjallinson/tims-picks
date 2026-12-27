@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Asks Claude for one set of Tims Hockey Challenge picks a day and writes picks.json, which the
-Tims Scanner app reads. Runs at noon Toronto time from GitHub Actions.
+Tims Scanner app reads. Runs at 4 PM Toronto time on game days, from GitHub Actions.
 
 Usage: make_picks.py [--dry-run]   (--dry-run prints the request and doesn't call Claude)
 Needs ANTHROPIC_API_KEY. Does nothing if today's picks are already written."""
@@ -18,9 +18,8 @@ THOROUGH = {"model": "claude-fable-5-2", "searches": 12, "effort": "high"}
 # US dollars per million tokens: input, cache write, cache read, output.
 PRICES = {"claude-sonnet-5-6": (2, 2.5, 0.1, 10), "claude-fable-5-2": (8, 10, 0.2, 40)}
 TORONTO = ZoneInfo("America/Toronto")
-NOON = 12
-EARLY = 10          # the hour to pick at when the first game starts before EARLY_GAME
-EARLY_GAME = 15     # 3 PM Toronto time
+PICK_HOUR = 16      # 4 PM Toronto time, every game day (the owner's choice, Dec 27, 2026). Games that
+                    # have started by then are left out; the picks are for the evening's games.
 SEARCHES = 5        # web searches Claude may run for the day's picks. Each one adds to the cost.
 
 
@@ -89,10 +88,8 @@ def games_on(day):
 
 
 def pick_hour(games):
-    """Noon, or 10 AM on a day whose first game starts before 3 PM Toronto time."""
-    starts = [datetime.datetime.fromisoformat(g["startTimeUTC"].replace("Z", "+00:00")).astimezone(TORONTO)
-              for g in games if g.get("startTimeUTC")]
-    return EARLY if starts and min(starts).hour < EARLY_GAME else NOON
+    """The hour the day's picks are made, Toronto time."""
+    return PICK_HOUR
 
 
 def minutes(toi):
@@ -406,7 +403,7 @@ def main():
             return
         hour = pick_hour(games)
         wait = (now.replace(hour=hour, minute=0, second=0, microsecond=0) - now).total_seconds()
-        # A run started by hand or by the daily timer (about 10 AM) may wait for noon. GitHub's own
+        # A run started by hand or by the daily timer (shortly before 4 PM) may wait for its time. GitHub's own
         # schedule fires often, so those runs only wait a short while.
         longest = 150 if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch" else 45
         if wait > longest * 60:
