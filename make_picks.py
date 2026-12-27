@@ -31,6 +31,35 @@ def settings(day):
     return {"model": MODEL, "searches": SEARCHES, "effort": "medium"}
 
 
+# Daily Faceoff (the owner's choice, Dec 27, 2026): tonight's starting goalies and each team's lines.
+# Claude reads the pages itself, like a visitor would; nothing from them is copied into picks.json
+# beyond what Claude says in its own words.
+FACEOFF = "https://www.dailyfaceoff.com/"
+FETCHES = {True: 8, False: 3}      # pages Claude may read: on a thorough day, on an everyday one
+SLUGS = {"ANA": "anaheim-ducks", "BOS": "boston-bruins", "BUF": "buffalo-sabres", "CGY": "calgary-flames",
+         "CAR": "carolina-hurricanes", "CHI": "chicago-blackhawks", "COL": "colorado-avalanche",
+         "CBJ": "columbus-blue-jackets", "DAL": "dallas-stars", "DET": "detroit-red-wings", "EDM": "edmonton-oilers",
+         "FLA": "florida-panthers", "LAK": "los-angeles-kings", "MIN": "minnesota-wild", "MTL": "montreal-canadiens",
+         "NSH": "nashville-predators", "NJD": "new-jersey-devils", "NYI": "new-york-islanders",
+         "NYR": "new-york-rangers", "OTT": "ottawa-senators", "PHI": "philadelphia-flyers",
+         "PIT": "pittsburgh-penguins", "SJS": "san-jose-sharks", "SEA": "seattle-kraken", "STL": "st-louis-blues",
+         "TBL": "tampa-bay-lightning", "TOR": "toronto-maple-leafs", "UTA": "utah-mammoth",
+         "VAN": "vancouver-canucks", "VGK": "vegas-golden-knights", "WSH": "washington-capitals",
+         "WPG": "winnipeg-jets"}
+
+
+def faceoff_text(groups, fetches):
+    """The part of the prompt that sends Claude to Daily Faceoff first. The addresses must be written out,
+    because Claude may only open a page whose address is already in the conversation."""
+    teams = sorted({p["team"] for g in groups for p in g["players"] if p.get("team") in SLUGS})
+    lines = "\n".join(f"{t}: {FACEOFF}teams/{SLUGS[t]}/line-combinations" for t in teams)
+    return f"""
+Before any search, open {FACEOFF}starting-goalies with the web fetch tool. It lists tonight's starting goalie for every team, each marked Confirmed, Likely or Unconfirmed; use it for the goalie each finalist will face, and say in a reason when a starter is not confirmed. Then open the line pages below for your finalists' teams, to see each one's line, power-play unit and anyone listed as injured. You may open {fetches} pages in total; they do not count as searches. If a page will not open, carry on with searches. Put what you learn in your own words.
+Line pages:
+{lines}
+"""
+
+
 class Failed(Exception):
     """Claude could not be asked, or declined."""
 
@@ -222,12 +251,12 @@ def goalies(groups):
         return {team: rows for team, rows in ex.map(club, teams) if rows}
 
 
-def prompt_for(day, groups, nets=None, searches=SEARCHES, thorough=False):
+def prompt_for(day, groups, nets=None, searches=SEARCHES, thorough=False, fetches=0):
     return f"""You help people with the Tim Hortons NHL Hockey Challenge: pick one player from each group; a pick wins if that player scores a goal tonight ({day}). For each group, choose the player most likely to score. First narrow each group to its best one or two from the numbers. Then check current news for injuries, scratches and line changes for those finalists, and skip anyone ruled out. You have {searches} web searches in total. Run them one at a time, never several at once, because a search that fails still uses one up. Cover the top choice in all three groups before looking up anyone else.{THOROUGH_TEXT if thorough else ""} Weigh goals per game most, then recent form, power-play role, ice time, the opponent's goals against and the goalie he is likely to face.{" The goalies listed are each opponent's, with the most starts first. The higher a goalie's save percentage next to the others listed, the less likely a goal against him. When you search, also note who is expected to start in goal for the finalists' opponents, and say so in the reason if it changed your choice." if nets else ""}
 
 Data (NHL stats, full season):
 {json.dumps(groups, ensure_ascii=False)}
-{"Opposing goalies this season, by team:" + chr(10) + json.dumps(nets, ensure_ascii=False) + chr(10) if nets else ""}
+{"Opposing goalies this season, by team:" + chr(10) + json.dumps(nets, ensure_ascii=False) + chr(10) if nets else ""}{faceoff_text(groups, fetches) if fetches else ""}
 Answer in plain text, no markdown symbols. Format:
 Pick #1: Name (TEAM) - reason
 Pick #2: Name (TEAM) - reason
@@ -255,11 +284,14 @@ def unchecked(text):
     return text.strip(), numbers
 
 
-def ask(messages, searches, model=MODEL, effort="medium"):
+def ask(messages, searches, model=MODEL, effort="medium", fetches=0):
     # cache_control: every search sends the whole conversation again, and cached text costs a twentieth as much.
     body = {"model": model, "fallbacks": "default", "max_tokens": 32000, "output_config": {"effort": effort},
             "cache_control": {"type": "ephemeral"},
             "tools": [{"type": "web_search_20260318", "name": "web_search", "max_uses": searches}], "messages": messages}
+    if fetches:
+        body["tools"].append({"type": "web_fetch_20260318", "name": "web_fetch", "max_uses": fetches,
+                              "allowed_domains": ["dailyfaceoff.com"], "max_content_tokens": 15000})
     req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=json.dumps(body).encode(), headers={
         "x-api-key": os.environ["ANTHROPIC_API_KEY"].strip(), "anthropic-version": "2026-10-21",
         "anthropic-beta": "server-side-fallback-2026-07-01", "content-type": "application/json"})
@@ -295,13 +327,21 @@ def answer_text(blocks):
     return "".join(b["text"] for b in blocks if b["type"] == "text").strip()
 
 
-def claude(prompt, searches=SEARCHES, model=MODEL, effort="medium"):
+def claude(prompt, searches=SEARCHES, model=MODEL, effort="medium", fetches=0):
     messages = [{"role": "user", "content": prompt}]
     blocks = []     # everything Claude wrote and found, also from before a pause
     cost = 0.0
     print(f"Model: {model}, up to {searches} searches, effort {effort}")
     for _ in range(4):
-        r = ask(messages, searches, model, effort)
+        try:
+            r = ask(messages, searches, model, effort, fetches)
+        except Failed as e:
+            # If the request itself is turned down while page reading is on, go on with searches alone.
+            if not fetches or "(400)" not in str(e):
+                raise
+            print(f"Page reading was refused, so searches only: {e}")
+            fetches = 0
+            r = ask(messages, searches, model, effort, fetches)
         u = r.get("usage", {})
         cost += price(u, model)
         print("Tokens: " + ", ".join(f"{k} {u.get(k) or 0}" for k in (
@@ -318,6 +358,15 @@ def claude(prompt, searches=SEARCHES, model=MODEL, effort="medium"):
     results = [b for b in blocks if b["type"] == "web_search_tool_result"]
     failed = [b["content"].get("error_code", "?") for b in results if isinstance(b["content"], dict)]
     print(f"Searches: {len(results) - len(failed)} worked, {len(failed)} failed {failed if failed else ''}".rstrip())
+    pages = [b["content"] for b in blocks if b["type"] == "web_fetch_tool_result"]
+    opened = [p["url"] for p in pages if p.get("type") == "web_fetch_result" and p.get("url")]
+    if fetches or pages:
+        bad = [p.get("error_code", "?") for p in pages if p.get("type") != "web_fetch_result"]
+        print(f"Pages read: {len(opened)} worked, {len(bad)} failed {bad if bad else ''}".rstrip())
+    for u in opened:
+        if u.startswith("https://") and u not in seen:
+            seen.add(u)
+            sources.append({"title": "Daily Faceoff: " + u.rstrip("/").split("/")[-2 if u.rstrip("/").endswith("line-combinations") else -1].replace("-", " "), "url": u})
     for b in results:
         if isinstance(b["content"], list):
             for s in b["content"]:
@@ -373,12 +422,13 @@ def main():
         return
     nets = goalies(groups)
     how = settings(day)
-    prompt = prompt_for(day, groups, nets, how["searches"], how["model"] != MODEL)
+    thorough = how["model"] != MODEL
+    prompt = prompt_for(day, groups, nets, how["searches"], thorough, FETCHES[thorough])
     if dry:
-        print(how, "\n", prompt[:2600], "...\n", [len(g["players"]) for g in groups], nets)
+        print(how, "\n", prompt[:2600], "...\n", prompt[prompt.find("Before any search"):][:1500], "\n", [len(g["players"]) for g in groups], nets)
         return
     try:
-        text, sources = claude(prompt, how["searches"], how["model"], how["effort"])
+        text, sources = claude(prompt, how["searches"], how["model"], how["effort"], FETCHES[thorough])
     except Failed as e:
         sys.exit(str(e))
     text, missed = unchecked(text)
