@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-26",
+ "checked": "2026-12-27",
  "problems": [],
  "days": {
   "2026-12-26": [
@@ -32,6 +32,38 @@
     "away": false,
     "reason": "Four goals and a projected top-pair role against Vancouver.",
     "saved": "2026-12-26T15:58:08-05:00"
+   }
+  ],
+  "2026-12-27": [
+   {
+    "group": 1,
+    "id": 8477934,
+    "name": "Leon Draisaitl",
+    "team": "EDM",
+    "opponent": "CBJ",
+    "away": true,
+    "reason": "32 goals and a top-line role alongside McDavid against Columbus.",
+    "saved": "2026-12-27T16:05:00-05:00"
+   },
+   {
+    "group": 2,
+    "id": 8481617,
+    "name": "Vasily Podkolzin",
+    "team": "EDM",
+    "opponent": "CBJ",
+    "away": true,
+    "reason": "17 goals and projected top-line minutes alongside McDavid and Draisaitl.",
+    "saved": "2026-12-27T16:05:00-05:00"
+   },
+   {
+    "group": 3,
+    "id": 8475218,
+    "name": "Mattias Ekholm",
+    "team": "EDM",
+    "opponent": "CBJ",
+    "away": true,
+    "reason": "13 shots over his last five games and a projected top-pair role against Columbus.",
+    "saved": "2026-12-27T16:05:00-05:00"
    }
   ]
  }
