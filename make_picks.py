@@ -11,9 +11,10 @@ GROUPS = "https://geekahedron.com/tools/hockey/data/today.json"
 NHL = "https://api-web.nhle.com/v1/"
 OUT = "picks.json"
 MODEL = "claude-sonnet-5-6"
-# The owner asked (Dec 27, 2026) for Claude Fable 5.2 and a more thorough check up to and including
-# this day. From the day after, the cheaper everyday settings below come back by themselves.
-THOROUGH_UNTIL = "2027-01-03"
+# The thorough setting (Claude Fable 5.2) applies up to and including this day. The owner asked for it
+# on Dec 27, 2026 and went back to Sonnet on Dec 28, so the date is in the past and every day uses the
+# cheaper everyday settings below. Set a later date to switch the thorough setting on again.
+THOROUGH_UNTIL = "2026-12-27"
 THOROUGH = {"model": "claude-fable-5-2", "searches": 12, "effort": "high"}
 # US dollars per million tokens: input, cache write, cache read, output.
 PRICES = {"claude-sonnet-5-6": (2, 2.5, 0.1, 10), "claude-fable-5-2": (8, 10, 0.2, 40)}
