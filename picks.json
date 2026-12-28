@@ -1,31 +1,140 @@
 {
- "date": "2026-12-27",
- "text": "Pick #1: Leon Draisaitl (EDM) - He has 32 goals in 39 games, 13 of them on the power play, and plays 22 minutes a night on the top line and first power-play unit. Columbus is on the second night of a back-to-back and its starter is not confirmed: one listing shows Greaves, while the league's lineup projection has Talbot. Gauthier scores at the same rate and is slightly hotter, but he faces a rested Colorado team that allows about half a goal less per game.\n\nPick #2: Drake Batherson (OTT) - He has 15 goals in 38 games, scored twice in his last game and is on Ottawa's first power-play unit. The Islanders are on a back-to-back with Sorokin hurt, so the unconfirmed starter is Varlamov, pulled Saturday after four goals, or the rookie Kotai. That goalie news moved him ahead of Podkolzin, who scores slightly more often but has no goals in his last five and only second-unit power-play time.\n\nPick #3: Stian Solberg (ANA) - His 4 goals in 17 games is the best rate in a thin group, though all four came in one four-game run and he has none in his last five. He still has 11 shots in that span and second-unit power-play time, and Colorado is without its number one goalie; Wedgewood is listed but not confirmed. Parayko is the next best, but he scores about half as often and gets no power-play time.\n\nInjury notes:\nIlya Sorokin: Islanders goalie, lower-body injury, doubtful to start against Ottawa.\nMackenzie Blackwood: Colorado goalie, out for weeks after ankle surgery.\nArtturi Lehkonen (COL): marked unavailable in the Tims list.\nRyan Poehling (ANA): marked unavailable in the Tims list.\nTony DeAngelo (NYI): marked unavailable in the Tims list.",
+ "date": "2026-12-28",
+ "text": "Pick #1: Leon Draisaitl (EDM) - He has 32 goals in 40 games, 13 on the power play, and is projected to skate beside McDavid on the top line and top power play, even on a second straight night. Logan Thompson is likely in net for Washington. He scores more often than Kyle Connor, the next best, despite Connor's softer matchup with San Jose.\nPick #2: Alex Tuch (WSH) - He has 19 goals in 35 games, scored a hat trick on Saturday, and is on the top power play. Edmonton played last night and Tristan Jarry is confirmed in goal, which is a solid goalie to beat. Tuch scores a bit more often than Sebastian Aho and has been hotter lately.\nPick #3: Mathieu Joseph (EDM) - This is a thin group, and his 7 goals in 40 games is the best scoring rate in it. He is in the projected lineup on the third line, with no power-play time, and faces likely starter Logan Thompson. He edges Adam Edstrom on scoring rate and recent form, though Edstrom shoots more.\nInjury notes:\nAlex Laferriere (LAK): marked unavailable in the Tims list.\nAdam Lowry (WPG): marked unavailable in the Tims list.\nSean Walker (CAR): marked unavailable in the Tims list.\nCarter Mazur (DET): marked unavailable in the Tims list.",
  "sources": [
   {
    "title": "Daily Faceoff: starting goalies",
    "url": "https://www.dailyfaceoff.com/starting-goalies"
   },
   {
-   "title": "Daily Faceoff: anaheim ducks",
-   "url": "https://www.dailyfaceoff.com/teams/anaheim-ducks/line-combinations"
-  },
-  {
-   "title": "Daily Faceoff: colorado avalanche",
-   "url": "https://www.dailyfaceoff.com/teams/colorado-avalanche/line-combinations"
-  },
-  {
-   "title": "Daily Faceoff: st louis blues",
-   "url": "https://www.dailyfaceoff.com/teams/st-louis-blues/line-combinations"
-  },
-  {
    "title": "Daily Faceoff: edmonton oilers",
    "url": "https://www.dailyfaceoff.com/teams/edmonton-oilers/line-combinations"
   },
   {
-   "title": "Daily Faceoff: ottawa senators",
-   "url": "https://www.dailyfaceoff.com/teams/ottawa-senators/line-combinations"
+   "title": "Daily Faceoff: washington capitals",
+   "url": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations"
+  },
+  {
+   "title": "Oilers at Capitals projected lineups",
+   "url": "https://www.nhl.com/news/edmonton-oilers-washington-capitals-game-preview-december-28-2026"
+  },
+  {
+   "title": "Edmonton Oilers - Washington Capitals - Dec 28, 2026",
+   "url": "https://www.nhl.com/gamecenter/edm-vs-wsh/2026/12/28/2026020622"
+  },
+  {
+   "title": "Oilers vs. Capitals (Dec 28, 2026) Live Score - ESPN",
+   "url": "https://www.espn.com/nhl/game/_/gameId/401893015/oilers-capitals"
   }
  ],
- "generated_at": "2026-12-27T21:03:51+00:00"
+ "out": [
+  {
+   "id": 8482155,
+   "name": "Alex Laferriere",
+   "team": "LAK",
+   "note": "Marked unavailable in the Tims list"
+  },
+  {
+   "id": 8476392,
+   "name": "Adam Lowry",
+   "team": "WPG",
+   "note": "Marked unavailable in the Tims list"
+  },
+  {
+   "id": 8480336,
+   "name": "Sean Walker",
+   "team": "CAR",
+   "note": "Marked unavailable in the Tims list"
+  },
+  {
+   "id": 8482802,
+   "name": "Carter Mazur",
+   "team": "DET",
+   "note": "Marked unavailable in the Tims list"
+  }
+ ],
+ "back": [],
+ "starters": {
+  "VGK": {
+   "name": "Carter Hart",
+   "status": "Confirmed"
+  },
+  "MIN": {
+   "name": "Filip Gustavsson",
+   "status": "Confirmed"
+  },
+  "TBL": {
+   "name": "Andrei Vasilevskiy",
+   "status": "Unconfirmed",
+   "savePct": 0.901,
+   "starts": 27
+  },
+  "CAR": {
+   "name": "Pyotr Kochetkov",
+   "status": "Unconfirmed",
+   "savePct": 0.912,
+   "starts": 22
+  },
+  "SJS": {
+   "name": "Alex Nedeljkovic",
+   "status": "Confirmed",
+   "savePct": 0.886,
+   "starts": 15
+  },
+  "WPG": {
+   "name": "Stuart Skinner",
+   "status": "Confirmed",
+   "savePct": 0.897,
+   "starts": 27
+  },
+  "NSH": {
+   "name": "Juuse Saros",
+   "status": "Unconfirmed",
+   "savePct": 0.91,
+   "starts": 28
+  },
+  "FLA": {
+   "name": "Akira Schmid",
+   "status": "Confirmed",
+   "savePct": 0.885,
+   "starts": 13
+  },
+  "EDM": {
+   "name": "Tristan Jarry",
+   "status": "Confirmed",
+   "savePct": 0.91,
+   "starts": 14
+  },
+  "WSH": {
+   "name": "Logan Thompson",
+   "status": "Likely",
+   "savePct": 0.892,
+   "starts": 28
+  },
+  "DET": {
+   "name": "Michal Postava",
+   "status": "Confirmed",
+   "savePct": 0.938,
+   "starts": 6
+  },
+  "BUF": {
+   "name": "Colten Ellis",
+   "status": "Confirmed",
+   "savePct": 0.885,
+   "starts": 14
+  },
+  "LAK": {
+   "name": "Anton Forsberg",
+   "status": "Likely",
+   "savePct": 0.91,
+   "starts": 14
+  },
+  "VAN": {
+   "name": "Kevin Lankinen",
+   "status": "Confirmed",
+   "savePct": 0.837,
+   "starts": 12
+  }
+ },
+ "generated_at": "2026-12-28T21:50:28+00:00"
 }
