@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-27",
+ "checked": "2026-12-28",
  "problems": [],
  "days": {
   "2026-12-26": [
@@ -64,6 +64,38 @@
     "away": true,
     "reason": "13 shots over his last five games and a projected top-pair role against Columbus.",
     "saved": "2026-12-27T16:05:00-05:00"
+   }
+  ],
+  "2026-12-28": [
+   {
+    "group": 1,
+    "id": 8477960,
+    "name": "Adrian Kempe",
+    "team": "LAK",
+    "opponent": "VAN",
+    "away": true,
+    "reason": "Six goals in his last five games against Vancouver allowing 4.17 goals per game.",
+    "saved": "2026-12-28T16:03:27-05:00"
+   },
+   {
+    "group": 2,
+    "id": 8478427,
+    "name": "Sebastian Aho",
+    "team": "CAR",
+    "opponent": "TBL",
+    "away": false,
+    "reason": "19 goals and a projected top-line role against Tampa Bay.",
+    "saved": "2026-12-28T16:03:27-05:00"
+   },
+   {
+    "group": 3,
+    "id": 8476979,
+    "name": "Erik Gustafsson",
+    "team": "LAK",
+    "opponent": "VAN",
+    "away": true,
+    "reason": "Five points in his last five games against Vancouver allowing 4.17 goals per game.",
+    "saved": "2026-12-28T16:03:27-05:00"
    }
   ]
  }
