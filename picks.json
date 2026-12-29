@@ -1,140 +1,176 @@
 {
- "date": "2026-12-28",
- "text": "Pick #1: Leon Draisaitl (EDM) - He has 32 goals in 40 games, 13 on the power play, and is projected to skate beside McDavid on the top line and top power play, even on a second straight night. Logan Thompson is likely in net for Washington. He scores more often than Kyle Connor, the next best, despite Connor's softer matchup with San Jose.\nPick #2: Alex Tuch (WSH) - He has 19 goals in 35 games, scored a hat trick on Saturday, and is on the top power play. Edmonton played last night and Tristan Jarry is confirmed in goal, which is a solid goalie to beat. Tuch scores a bit more often than Sebastian Aho and has been hotter lately.\nPick #3: Mathieu Joseph (EDM) - This is a thin group, and his 7 goals in 40 games is the best scoring rate in it. He is in the projected lineup on the third line, with no power-play time, and faces likely starter Logan Thompson. He edges Adam Edstrom on scoring rate and recent form, though Edstrom shoots more.\nInjury notes:\nAlex Laferriere (LAK): marked unavailable in the Tims list.\nAdam Lowry (WPG): marked unavailable in the Tims list.\nSean Walker (CAR): marked unavailable in the Tims list.\nCarter Mazur (DET): marked unavailable in the Tims list.",
+ "date": "2026-12-29",
+ "text": "Pick #1: Cutter Gauthier (ANA) - He has 32 goals in 39 games, 4 in his last 5, and skates on Anaheim's top power play. That scoring rate is well ahead of the next best, Nathan MacKinnon (14 in 22), who may also face a tough goalie in Joel Hofer. Toronto's starter isn't confirmed, though Anthony Stolarz is projected.\n\nPick #2: Matthew Knies (CBJ) - He is on the top line, plays about 19 minutes, and has 3 goals and 7 points in his last 5. Matvei Michkov scores a bit more often, but he is on the third line and second power play. Knies also gets the softer confirmed goalie in Jakub Dobes (.878).\n\nPick #3: Atley Calvert (PIT) - He has 3 goals in 12 games, a much better rate than most of this group, including Teddy Blueger (4 in 40). This is a risky pick, since he plays on the fourth line, has only 10 shots, and faces a stingy Carolina team with Brandon Bussi likely in net.\n\nInjury notes:\nBrett Berard: healthy scratch for Montreal tonight.\nLiam O'Brien: likely out, having missed Utah's last two games; no return confirmed.\nTeuvo Teravainen: minor lower-body injury, but expected to play.",
  "sources": [
   {
    "title": "Daily Faceoff: starting goalies",
    "url": "https://www.dailyfaceoff.com/starting-goalies"
   },
   {
-   "title": "Daily Faceoff: edmonton oilers",
-   "url": "https://www.dailyfaceoff.com/teams/edmonton-oilers/line-combinations"
+   "title": "Daily Faceoff: anaheim ducks",
+   "url": "https://www.dailyfaceoff.com/teams/anaheim-ducks/line-combinations"
   },
   {
-   "title": "Daily Faceoff: washington capitals",
-   "url": "https://www.dailyfaceoff.com/teams/washington-capitals/line-combinations"
+   "title": "Daily Faceoff: philadelphia flyers",
+   "url": "https://www.dailyfaceoff.com/teams/philadelphia-flyers/line-combinations"
   },
   {
-   "title": "Oilers at Capitals projected lineups",
-   "url": "https://www.nhl.com/news/edmonton-oilers-washington-capitals-game-preview-december-28-2026"
+   "title": "Maple Leafs vs. Ducks - Live Score - December 29, 2026",
+   "url": "https://www.foxsports.com/nhl/toronto-maple-leafs-vs-anaheim-ducks-dec-29-2026-game-boxscore-45187"
   },
   {
-   "title": "Edmonton Oilers - Washington Capitals - Dec 28, 2026",
-   "url": "https://www.nhl.com/gamecenter/edm-vs-wsh/2026/12/28/2026020622"
+   "title": "Maple Leafs vs. Ducks (Dec 29, 2026) Live Score - ESPN",
+   "url": "https://www.espn.com/nhl/game/_/gameId/401893029/maple-leafs-ducks"
   },
   {
-   "title": "Oilers vs. Capitals (Dec 28, 2026) Live Score - ESPN",
-   "url": "https://www.espn.com/nhl/game/_/gameId/401893015/oilers-capitals"
+   "title": "Cutter Gauthier Home",
+   "url": "https://www.nhl.com/ducks/player/cutter-gauthier-8483445/home"
   }
  ],
  "out": [
   {
-   "id": 8482155,
-   "name": "Alex Laferriere",
-   "team": "LAK",
-   "note": "Marked unavailable in the Tims list"
+   "id": 8482132,
+   "name": "Brett Berard",
+   "team": "MTL",
+   "note": "Not expected to play tonight"
   },
   {
-   "id": 8476392,
-   "name": "Adam Lowry",
-   "team": "WPG",
-   "note": "Marked unavailable in the Tims list"
-  },
-  {
-   "id": 8480336,
-   "name": "Sean Walker",
-   "team": "CAR",
-   "note": "Marked unavailable in the Tims list"
-  },
-  {
-   "id": 8482802,
-   "name": "Carter Mazur",
-   "team": "DET",
-   "note": "Marked unavailable in the Tims list"
+   "id": 8477070,
+   "name": "Liam O'Brien",
+   "team": "UTA",
+   "note": "Has not played since Dec 19, missed his team's last 2 games"
   }
  ],
  "back": [],
  "starters": {
-  "VGK": {
-   "name": "Carter Hart",
-   "status": "Confirmed"
-  },
-  "MIN": {
-   "name": "Filip Gustavsson",
-   "status": "Confirmed"
-  },
-  "TBL": {
-   "name": "Andrei Vasilevskiy",
-   "status": "Unconfirmed",
-   "savePct": 0.901,
-   "starts": 27
-  },
-  "CAR": {
-   "name": "Pyotr Kochetkov",
-   "status": "Unconfirmed",
-   "savePct": 0.912,
-   "starts": 22
-  },
-  "SJS": {
-   "name": "Alex Nedeljkovic",
-   "status": "Confirmed",
-   "savePct": 0.886,
-   "starts": 15
-  },
-  "WPG": {
-   "name": "Stuart Skinner",
-   "status": "Confirmed",
-   "savePct": 0.897,
-   "starts": 27
-  },
   "NSH": {
    "name": "Juuse Saros",
    "status": "Unconfirmed",
    "savePct": 0.91,
    "starts": 28
   },
-  "FLA": {
-   "name": "Akira Schmid",
+  "TBL": {
+   "name": "Dennis Hildeby",
    "status": "Confirmed",
-   "savePct": 0.885,
-   "starts": 13
-  },
-  "EDM": {
-   "name": "Tristan Jarry",
-   "status": "Confirmed",
-   "savePct": 0.91,
-   "starts": 14
-  },
-  "WSH": {
-   "name": "Logan Thompson",
-   "status": "Likely",
-   "savePct": 0.892,
-   "starts": 28
+   "savePct": 0.887,
+   "starts": 10
   },
   "DET": {
-   "name": "Michal Postava",
-   "status": "Confirmed",
-   "savePct": 0.938,
-   "starts": 6
+   "name": "Daniil Tarasov",
+   "status": "Unconfirmed"
   },
-  "BUF": {
-   "name": "Colten Ellis",
+  "NYR": {
+   "name": "Dylan Garand",
+   "status": "Confirmed",
+   "savePct": 0.901,
+   "starts": 20
+  },
+  "CBJ": {
+   "name": "Jet Greaves",
+   "status": "Confirmed",
+   "savePct": 0.884,
+   "starts": 19
+  },
+  "MTL": {
+   "name": "Jakub Dobes",
+   "status": "Confirmed",
+   "savePct": 0.878,
+   "starts": 16
+  },
+  "DAL": {
+   "name": "Jake Oettinger",
+   "status": "Confirmed",
+   "savePct": 0.908,
+   "starts": 28
+  },
+  "OTT": {
+   "name": "Linus Ullmark",
+   "status": "Confirmed",
+   "savePct": 0.928,
+   "starts": 24
+  },
+  "CAR": {
+   "name": "Brandon Bussi",
+   "status": "Likely",
+   "savePct": 0.907,
+   "starts": 15
+  },
+  "PIT": {
+   "name": "Sergei Murashov",
+   "status": "Confirmed",
+   "savePct": 0.893,
+   "starts": 16
+  },
+  "SJS": {
+   "name": "Eric Comrie",
+   "status": "Unconfirmed"
+  },
+  "CGY": {
+   "name": "Dustin Wolf",
+   "status": "Confirmed",
+   "savePct": 0.883,
+   "starts": 21
+  },
+  "VGK": {
+   "name": "Adin Hill",
+   "status": "Unconfirmed",
+   "savePct": 0.902,
+   "starts": 19
+  },
+  "CHI": {
+   "name": "Spencer Knight",
+   "status": "Likely",
+   "savePct": 0.886,
+   "starts": 27
+  },
+  "NJD": {
+   "name": "Connor Hellebuyck",
+   "status": "Likely",
+   "savePct": 0.905,
+   "starts": 22
+  },
+  "UTA": {
+   "name": "Karel Vejmelka",
    "status": "Confirmed",
    "savePct": 0.885,
-   "starts": 14
+   "starts": 27
   },
-  "LAK": {
-   "name": "Anton Forsberg",
-   "status": "Likely",
-   "savePct": 0.91,
-   "starts": 14
+  "STL": {
+   "name": "Joel Hofer",
+   "status": "Unconfirmed",
+   "savePct": 0.918,
+   "starts": 29
   },
-  "VAN": {
-   "name": "Kevin Lankinen",
+  "COL": {
+   "name": "Scott Wedgewood",
    "status": "Confirmed",
-   "savePct": 0.837,
-   "starts": 12
+   "savePct": 0.887,
+   "starts": 13
+  },
+  "PHI": {
+   "name": "Dan Vladar",
+   "status": "Confirmed",
+   "savePct": 0.88,
+   "starts": 15
+  },
+  "SEA": {
+   "name": "Philipp Grubauer",
+   "status": "Likely",
+   "savePct": 0.891,
+   "starts": 17
+  },
+  "TOR": {
+   "name": "Anthony Stolarz",
+   "status": "Unconfirmed",
+   "savePct": 0.906,
+   "starts": 20
+  },
+  "ANA": {
+   "name": "Lukas Dostal",
+   "status": "Confirmed",
+   "savePct": 0.85,
+   "starts": 18
   }
  },
- "generated_at": "2026-12-28T21:50:28+00:00"
+ "generated_at": "2026-12-29T21:01:00+00:00"
 }
