@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-28",
+ "checked": "2026-12-29",
  "problems": [],
  "days": {
   "2026-12-26": [
@@ -96,6 +96,38 @@
     "away": true,
     "reason": "Five points in his last five games against Vancouver allowing 4.17 goals per game.",
     "saved": "2026-12-28T16:03:27-05:00"
+   }
+  ],
+  "2026-12-29": [
+   {
+    "group": 1,
+    "id": 8483445,
+    "name": "Cutter Gauthier",
+    "team": "ANA",
+    "opponent": "TOR",
+    "away": false,
+    "reason": "32 goals and 24 shots in his last five games against Toronto.",
+    "saved": "2026-12-29T16:03:41-05:00"
+   },
+   {
+    "group": 2,
+    "id": 8478483,
+    "name": "Mitch Marner",
+    "team": "VGK",
+    "opponent": "CHI",
+    "away": true,
+    "reason": "Three goals and 19 shots in his last five games with a projected top power-play role against Chicago.",
+    "saved": "2026-12-29T16:03:41-05:00"
+   },
+   {
+    "group": 3,
+    "id": 8478396,
+    "name": "Noah Hanifin",
+    "team": "VGK",
+    "opponent": "CHI",
+    "away": true,
+    "reason": "Eight shots in his last five games and a projected second power-play role against Chicago.",
+    "saved": "2026-12-29T16:03:41-05:00"
    }
   ]
  }
