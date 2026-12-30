@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-29",
+ "checked": "2026-12-30",
  "problems": [],
  "days": {
   "2026-12-26": [
@@ -128,6 +128,38 @@
     "away": true,
     "reason": "Eight shots in his last five games and a projected second power-play role against Chicago.",
     "saved": "2026-12-29T16:03:41-05:00"
+   }
+  ],
+  "2026-12-30": [
+   {
+    "group": 1,
+    "id": 8478402,
+    "name": "Connor McDavid",
+    "team": "EDM",
+    "opponent": "BOS",
+    "away": true,
+    "reason": "Six goals and 16 shots in his last five games with a projected top-line role against Boston.",
+    "saved": "2026-12-30T16:02:12-05:00"
+   },
+   {
+    "group": 2,
+    "id": 8482155,
+    "name": "Alex Laferriere",
+    "team": "LAK",
+    "opponent": "TOR",
+    "away": false,
+    "reason": "Four goals and 16 shots in his last five games with a projected top-line role against Toronto.",
+    "saved": "2026-12-30T16:02:12-05:00"
+   },
+   {
+    "group": 3,
+    "id": 8477932,
+    "name": "Aaron Ekblad",
+    "team": "FLA",
+    "opponent": "BUF",
+    "away": false,
+    "reason": "Three goals this season and a projected top defensive pairing against Buffalo.",
+    "saved": "2026-12-30T16:02:12-05:00"
    }
   ]
  }
