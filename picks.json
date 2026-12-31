@@ -1,83 +1,71 @@
 {
- "date": "2026-12-30",
- "text": "Pick #1: Leon Draisaitl (EDM) - He has 32 goals in 41 games, 13 on the power play, and is set to skate with Connor McDavid tonight. McDavid has been hotter lately (6 goals in his last five to Draisaitl's 3), but Draisaitl's season scoring and power-play finishing are well ahead. Boston's confirmed starter, Michael DiPietro, has been very good, which lowers the odds for both.\n\nPick #2: Alex Laferriere (LAK) - He has 15 goals in 37 games and 4 in his last five, and he is on the top line and top power play. Toronto played last night and is expected to start Sergei Bobrovsky (.882), though that isn't confirmed. He gets the edge over Zach Benson, who has no power-play goals and faces Jacob Markstrom.\n\nPick #3: Andre Lee (LAK) - This is a weak group, and Lee has only 5 goals in 35 games on the fourth line. He gets a tired Toronto team and probably Bobrovsky, though that starter isn't confirmed. I took him narrowly over Lars Eller, who plays more but has no goals in his last five.\n\nInjury notes:\nNone found",
+ "date": "2026-12-31",
+ "text": "Pick #1: Nathan MacKinnon (COL) - He has 15 goals in 23 games, including 5 in his last 5, and is in Colorado's projected lineup on the top line and top power play. He faces Karel Vejmelka (confirmed, .885), while Kyle Connor has a similar scoring rate but only 2 goals in his last 5 and faces Dustin Wolf, who has been sharp lately.\n\nPick #2: Mika Zibanejad (NYR) - He has 13 goals in 39 games, 6 on the power play, plays over 20 minutes and is set to centre the top line. Dallas is stingy overall, but backup Casey DeSmith (confirmed, .873) starting tipped this toward him over Dylan Guenther.\n\nPick #3: Max Sasson (NYR) - His 6 goals in 41 games is the best scoring rate in a weak group, and he also gets DeSmith. This is a risky pick, since he plays about 12 minutes on the fourth line and has 1 shot in his last 5, but I lean to him over Neal Pionk, who scores less often and faces Wolf.\n\nInjury notes:\nKyle Capobianco: not in Dallas's projected lineup, so he looks doubtful to play.",
  "sources": [
   {
    "title": "Daily Faceoff: starting goalies",
    "url": "https://www.dailyfaceoff.com/starting-goalies"
   },
   {
-   "title": "Daily Faceoff: edmonton oilers",
-   "url": "https://www.dailyfaceoff.com/teams/edmonton-oilers/line-combinations"
+   "title": "Daily Faceoff: colorado avalanche",
+   "url": "https://www.dailyfaceoff.com/teams/colorado-avalanche/line-combinations"
   },
   {
-   "title": "Daily Faceoff: los angeles kings",
-   "url": "https://www.dailyfaceoff.com/teams/los-angeles-kings/line-combinations"
+   "title": "Daily Faceoff: dallas stars",
+   "url": "https://www.dailyfaceoff.com/teams/dallas-stars/line-combinations"
   },
   {
-   "title": "Oilers at Bruins projected lineups",
-   "url": "https://www.nhl.com/news/edmonton-oilers-boston-bruins-game-preview-december-30-2026"
+   "title": "Rangers vs Stars Game Overview, Stats, Injuries, Records - NHL Game on December 31, 2026",
+   "url": "https://www.covers.com/sport/hockey/nhl/matchup/382925"
   },
   {
-   "title": "PROJECTED LINEUP: Oilers at Bruins",
-   "url": "https://www.nhl.com/oilers/news/projected-lineup-oilers-at-bruins-12-30-26"
+   "title": "Rangers Lines & Starting Goalie Tonight",
+   "url": "https://www.foreverblueshirts.com/rangers-lines"
   },
   {
-   "title": "Edmonton Oilers - Boston Bruins - Dec 30, 2026",
-   "url": "https://www.nhl.com/gamecenter/edm-vs-bos/2026/12/30/2026020639"
+   "title": "Rangers vs. Stars Line Combinations, Odds & Preview (Dec. 31)",
+   "url": "https://insidetherink.com/nhl-game-preview-new-york-rangers-at-dallas-stars-with-line-combinations-12-31-2026/"
   }
  ],
  "out": [],
  "back": [],
  "starters": {
-  "EDM": {
-   "name": "Devon Levi",
+  "COL": {
+   "name": "Scott Wedgewood",
+   "status": "Confirmed",
+   "savePct": 0.887,
+   "starts": 14
+  },
+  "UTA": {
+   "name": "Karel Vejmelka",
+   "status": "Confirmed",
+   "savePct": 0.885,
+   "starts": 28
+  },
+  "WPG": {
+   "name": "Stuart Skinner",
    "status": "Likely",
-   "savePct": 0.907,
-   "starts": 24
+   "savePct": 0.891,
+   "starts": 28
   },
-  "BOS": {
-   "name": "Michael DiPietro",
+  "CGY": {
+   "name": "Dustin Wolf",
    "status": "Confirmed",
-   "savePct": 0.925,
-   "starts": 12
+   "savePct": 0.885,
+   "starts": 22
   },
-  "BUF": {
-   "name": "Ukko-Pekka Luukkonen",
-   "status": "Confirmed",
-   "savePct": 0.888,
-   "starts": 20
-  },
-  "FLA": {
-   "name": "Jacob Markstrom",
-   "status": "Confirmed",
-   "savePct": 0.902,
-   "starts": 24
-  },
-  "TOR": {
-   "name": "Sergei Bobrovsky",
-   "status": "Unconfirmed",
-   "savePct": 0.882,
-   "starts": 20
-  },
-  "LAK": {
-   "name": "Anton Forsberg",
-   "status": "Confirmed",
-   "savePct": 0.91,
-   "starts": 15
-  },
-  "SEA": {
-   "name": "Joey Daccord",
-   "status": "Unconfirmed",
-   "savePct": 0.874,
-   "starts": 16
-  },
-  "VAN": {
-   "name": "Leevi Meriläinen",
+  "NYR": {
+   "name": "Joonas Korpisalo",
    "status": "Likely",
-   "savePct": 0.882,
-   "starts": 26
+   "savePct": 0.893,
+   "starts": 13
+  },
+  "DAL": {
+   "name": "Casey DeSmith",
+   "status": "Confirmed",
+   "savePct": 0.873,
+   "starts": 9
   }
  },
- "generated_at": "2026-12-30T21:01:06+00:00"
+ "generated_at": "2026-12-31T21:01:00+00:00"
 }
