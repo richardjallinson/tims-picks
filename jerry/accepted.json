@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-30",
+ "checked": "2026-12-31",
  "problems": [],
  "days": {
   "2026-12-26": [
@@ -160,6 +160,38 @@
     "away": false,
     "reason": "Three goals this season and a projected top defensive pairing against Buffalo.",
     "saved": "2026-12-30T16:02:12-05:00"
+   }
+  ],
+  "2026-12-31": [
+   {
+    "group": 1,
+    "id": 8482740,
+    "name": "Wyatt Johnston",
+    "team": "DAL",
+    "opponent": "NYR",
+    "away": false,
+    "reason": "Eight goals and 22 shots in his last five games with a projected top power-play role against the Rangers.",
+    "saved": "2026-12-31T16:01:24-05:00"
+   },
+   {
+    "group": 2,
+    "id": 8478038,
+    "name": "Devon Toews",
+    "team": "COL",
+    "opponent": "UTA",
+    "away": true,
+    "reason": "Twelve goals this season and 12 shots in his last five games against Utah.",
+    "saved": "2026-12-31T16:01:24-05:00"
+   },
+   {
+    "group": 3,
+    "id": 8480145,
+    "name": "Neal Pionk",
+    "team": "WPG",
+    "opponent": "CGY",
+    "away": true,
+    "reason": "Five goals this season and nine shots in his last five games with a projected top-pair role against Calgary.",
+    "saved": "2026-12-31T16:01:24-05:00"
    }
   ]
  }
