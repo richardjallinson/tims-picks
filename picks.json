@@ -1,71 +1,54 @@
 {
- "date": "2026-12-31",
- "text": "Pick #1: Nathan MacKinnon (COL) - He has 15 goals in 23 games, including 5 in his last 5, and is in Colorado's projected lineup on the top line and top power play. He faces Karel Vejmelka (confirmed, .885), while Kyle Connor has a similar scoring rate but only 2 goals in his last 5 and faces Dustin Wolf, who has been sharp lately.\n\nPick #2: Mika Zibanejad (NYR) - He has 13 goals in 39 games, 6 on the power play, plays over 20 minutes and is set to centre the top line. Dallas is stingy overall, but backup Casey DeSmith (confirmed, .873) starting tipped this toward him over Dylan Guenther.\n\nPick #3: Max Sasson (NYR) - His 6 goals in 41 games is the best scoring rate in a weak group, and he also gets DeSmith. This is a risky pick, since he plays about 12 minutes on the fourth line and has 1 shot in his last 5, but I lean to him over Neal Pionk, who scores less often and faces Wolf.\n\nInjury notes:\nKyle Capobianco: not in Dallas's projected lineup, so he looks doubtful to play.",
+ "date": "2027-01-01",
+ "text": "Pick #1: Kirill Kaprizov (MIN) - He has 23 goals in 38 games, 10 on the power play, which beats Matt Boldy's 19 in 41. He missed Wednesday's practice but practised fully Thursday and is set to play. Pittsburgh is on a back-to-back and likely to start Sergei Murashov (.888), though that isn't confirmed.\n\nPick #2: Joel Eriksson Ek (MIN) - He is the only choice in this group, with 14 goals in 41 games. He's projected to centre Kaprizov and Boldy and play on the top power play, against a Pittsburgh team that allows 3.7 goals a game.\n\nPick #3: Kris Letang (PIT) - This is a weak group and a close call: he has 3 goals in 40 games, but shoots more than Jared Spurgeon and gets second-unit power-play time. Spurgeon has the easier matchup, while Letang faces confirmed starter Jesper Wallstedt (.904) on a back-to-back. I still lean to Letang for his slightly better scoring rate and shot volume.\n\nInjury notes:\nAtley Calvert: listed as a scratch for tonight.",
  "sources": [
   {
    "title": "Daily Faceoff: starting goalies",
    "url": "https://www.dailyfaceoff.com/starting-goalies"
   },
   {
-   "title": "Daily Faceoff: colorado avalanche",
-   "url": "https://www.dailyfaceoff.com/teams/colorado-avalanche/line-combinations"
+   "title": "Daily Faceoff: minnesota wild",
+   "url": "https://www.dailyfaceoff.com/teams/minnesota-wild/line-combinations"
   },
   {
-   "title": "Daily Faceoff: dallas stars",
-   "url": "https://www.dailyfaceoff.com/teams/dallas-stars/line-combinations"
+   "title": "Daily Faceoff: pittsburgh penguins",
+   "url": "https://www.dailyfaceoff.com/teams/pittsburgh-penguins/line-combinations"
   },
   {
-   "title": "Rangers vs Stars Game Overview, Stats, Injuries, Records - NHL Game on December 31, 2026",
-   "url": "https://www.covers.com/sport/hockey/nhl/matchup/382925"
+   "title": "Wild at Penguins projected lineups",
+   "url": "https://www.nhl.com/news/minnesota-wild-pittsburgh-penguins-game-preview-january-1-2027"
   },
   {
-   "title": "Rangers Lines & Starting Goalie Tonight",
-   "url": "https://www.foreverblueshirts.com/rangers-lines"
+   "title": "Wild vs Penguins Prediction, Odds & NHL Picks",
+   "url": "https://www.sportsbettingdime.com/news/nhl/wild-vs-penguins-prediction-odds-nhl-picks/"
   },
   {
-   "title": "Rangers vs. Stars Line Combinations, Odds & Preview (Dec. 31)",
-   "url": "https://insidetherink.com/nhl-game-preview-new-york-rangers-at-dallas-stars-with-line-combinations-12-31-2026/"
+   "title": "NHL Game Preview: Minnesota Wild at Pittsburgh Penguins with Line Combinations 01/01/2027",
+   "url": "https://insidetherink.com/nhl-game-preview-minnesota-wild-at-pittsburgh-penguins-with-line-combinations-01-01-2027/"
   }
  ],
- "out": [],
+ "out": [
+  {
+   "id": 8483833,
+   "name": "Atley Calvert",
+   "team": "PIT",
+   "note": "Not expected to play tonight"
+  }
+ ],
  "back": [],
  "starters": {
-  "COL": {
-   "name": "Scott Wedgewood",
+  "MIN": {
+   "name": "Jesper Wallstedt",
    "status": "Confirmed",
-   "savePct": 0.887,
-   "starts": 14
+   "savePct": 0.904,
+   "starts": 32
   },
-  "UTA": {
-   "name": "Karel Vejmelka",
-   "status": "Confirmed",
-   "savePct": 0.885,
-   "starts": 28
-  },
-  "WPG": {
-   "name": "Stuart Skinner",
+  "PIT": {
+   "name": "Sergei Murashov",
    "status": "Likely",
-   "savePct": 0.891,
-   "starts": 28
-  },
-  "CGY": {
-   "name": "Dustin Wolf",
-   "status": "Confirmed",
-   "savePct": 0.885,
-   "starts": 22
-  },
-  "NYR": {
-   "name": "Joonas Korpisalo",
-   "status": "Likely",
-   "savePct": 0.893,
-   "starts": 13
-  },
-  "DAL": {
-   "name": "Casey DeSmith",
-   "status": "Confirmed",
-   "savePct": 0.873,
-   "starts": 9
+   "savePct": 0.888,
+   "starts": 17
   }
  },
- "generated_at": "2026-12-31T21:01:00+00:00"
+ "generated_at": "2027-01-01T21:00:41+00:00"
 }
